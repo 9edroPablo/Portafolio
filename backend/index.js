@@ -86,11 +86,39 @@ app.get('/api/posts/:id', async (req, res) => {
   }
 });
 
-// 3. CREAR un nuevo artículo (Soporta procesamiento de FormData e imágenes)
-app.post('/api/posts', requireAdminAuth, upload.fields([
+const postUploadFields = upload.fields([
   { name: 'coverImage', maxCount: 1 },
   { name: 'contentImage', maxCount: 1 }
-]), async (req, res) => {
+]);
+
+function optionalPostUpload(req, res, next) {
+  if (req.is('multipart/form-data')) {
+    return postUploadFields(req, res, next);
+  }
+  return next();
+}
+
+const IMMUTABLE_PUBLISHED_FIELDS = [
+  'title',
+  'slug',
+  'summary',
+  'content',
+  'technologies',
+  'coverImage',
+  'contentImage',
+  'bgColor',
+  'textColor',
+  'titleFont'
+];
+
+const ALLOWED_UPDATE_FIELDS = [
+  ...IMMUTABLE_PUBLISHED_FIELDS,
+  'status',
+  'publishedAt'
+];
+
+// 3. CREAR un nuevo artículo (Soporta procesamiento de FormData e imágenes)
+app.post('/api/posts', requireAdminAuth, postUploadFields, async (req, res) => {
   try {
     const postData = { ...req.body };
 
@@ -118,30 +146,112 @@ app.post('/api/posts', requireAdminAuth, upload.fields([
   }
 });
 
-// 4. ACTUALIZAR un artículo (Requerido para cambiar de Borrador a Publicado/Archivado)
-app.put('/api/posts/:id', requireAdminAuth, async (req, res) => {
+// 3.b SUBIR IMAGEN INLINE PARA EL EDITOR (Cloudinary)
+app.post('/api/uploads/image', requireAdminAuth, upload.single('image'), (req, res) => {
   try {
-    const updatedPost = await Post.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true } 
-    );
-    if (!updatedPost) {
-      return res.status(404).json({ error: 'Artículo no encontrado' });
+    if (!req.file || !req.file.path) {
+      return res.status(400).json({ error: 'No se recibió ninguna imagen para subir.' });
     }
-    res.json(updatedPost);
+    res.json({ url: req.file.path });
   } catch (error) {
-    res.status(500).json({ error: 'Error al actualizar el artículo' });
+    res.status(500).json({ error: 'Error al subir la imagen.' });
   }
 });
 
-// 5. ELIMINAR un artículo por ID
-app.delete('/api/posts/:id', requireAdminAuth, async (req, res) => {
+// 4. ACTUALIZAR un artículo (PUT / PATCH) con reglas estrictas de estado
+async function handleUpdatePost(req, res) {
   try {
-    const deletedPost = await Post.findByIdAndDelete(req.params.id);
-    if (!deletedPost) {
+    const existingPost = await Post.findById(req.params.id);
+    if (!existingPost) {
       return res.status(404).json({ error: 'Artículo no encontrado' });
     }
+
+    const body = req.body || {};
+    const hasUploadedFiles = Boolean(
+      req.files &&
+      ((req.files.coverImage && req.files.coverImage.length > 0) ||
+        (req.files.contentImage && req.files.contentImage.length > 0))
+    );
+
+    // Regla estricta: un artículo publicado NO puede editarse ni volver a borrador; solo puede archivarse
+    if (existingPost.status === 'published') {
+      const triesToEditProtectedField = IMMUTABLE_PUBLISHED_FIELDS.some((field) =>
+        Object.prototype.hasOwnProperty.call(body, field)
+      );
+      const isArchiveOnlyTransition =
+        body.status === 'archived' && !triesToEditProtectedField && !hasUploadedFiles;
+
+      if (!isArchiveOnlyTransition) {
+        return res.status(403).json({
+          error:
+            'Un artículo publicado no puede editarse ni cambiar a borrador; solo puede archivarse.'
+        });
+      }
+
+      existingPost.status = 'archived';
+      const archivedPost = await existingPost.save();
+      return res.json(archivedPost);
+    }
+
+    // Borradores (y archivados): permitir edición normal
+    const updatePayload = {};
+    for (const field of ALLOWED_UPDATE_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(body, field)) {
+        updatePayload[field] = body[field];
+      }
+    }
+
+    if (req.files && req.files.coverImage && req.files.coverImage[0]) {
+      updatePayload.coverImage = req.files.coverImage[0].path;
+    }
+
+    if (req.files && req.files.contentImage && req.files.contentImage[0]) {
+      updatePayload.contentImage = req.files.contentImage[0].path;
+    }
+
+    if (typeof updatePayload.technologies === 'string') {
+      updatePayload.technologies = updatePayload.technologies
+        .split(',')
+        .map(tech => tech.trim())
+        .filter(Boolean);
+    }
+
+    if (updatePayload.status === 'published' && !updatePayload.publishedAt) {
+      updatePayload.publishedAt = new Date();
+    }
+
+    const updatedPost = await Post.findByIdAndUpdate(
+      req.params.id,
+      updatePayload,
+      { new: true, runValidators: true }
+    );
+
+    return res.json(updatedPost);
+  } catch (error) {
+    console.error('Error al actualizar el artículo:', error);
+    return res.status(500).json({ error: error.message || 'Error al actualizar el artículo' });
+  }
+}
+
+app.put('/api/posts/:id', requireAdminAuth, optionalPostUpload, handleUpdatePost);
+app.patch('/api/posts/:id', requireAdminAuth, optionalPostUpload, handleUpdatePost);
+
+// 5. ELIMINAR un artículo por ID (prohibido si está publicado)
+app.delete('/api/posts/:id', requireAdminAuth, async (req, res) => {
+  try {
+    const existingPost = await Post.findById(req.params.id);
+    if (!existingPost) {
+      return res.status(404).json({ error: 'Artículo no encontrado' });
+    }
+
+    if (existingPost.status === 'published') {
+      return res.status(403).json({
+        error:
+          'No se puede eliminar un artículo publicado. Un artículo publicado solo puede archivarse.'
+      });
+    }
+
+    await Post.findByIdAndDelete(req.params.id);
     res.json({ message: 'Artículo eliminado correctamente', id: req.params.id });
   } catch (error) {
     res.status(500).json({ error: 'Error al eliminar el artículo' });

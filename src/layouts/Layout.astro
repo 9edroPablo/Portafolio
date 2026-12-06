@@ -1,26 +1,78 @@
 ---
 import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+	hideDefaultHeader?: boolean;
+	bodyClass?: string;
+}
+
+const {
+	title = 'Pedro.dev',
+	description = 'Portafolio y blog personal de Pedro Pablo Pedrero — Software Developer.',
+	hideDefaultHeader = false,
+	bodyClass = ''
+} = Astro.props;
+
 const API_BASE = import.meta.env.PUBLIC_API_URL || 'http://localhost:3000';
+const pathname = Astro.url.pathname;
+const isBlogRoute = pathname === '/blog' || pathname.startsWith('/blog/');
+const isHomeRoute = pathname === '/';
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Pedro.dev</title>
+		<meta name="description" content={description} />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fira+Code:wght@400;500;600;700&family=Shojumaru&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{title}</title>
 	</head>
-	<body>
-		<header class="max-w-5xl mx-auto px-6 py-6 flex justify-between items-center">
-			<a href="/" class="text-2xl font-black tracking-tighter text-gray-900">
-				Pedro<span class="text-blue-600">.dev</span>
-			</a>
-			<nav class="flex gap-6 font-semibold text-gray-600">
-				<a href="/" class="hover:text-blue-600 transition-colors">Portafolio</a>
-				<a href="/blog" class="hover:text-blue-600 transition-colors">Blog</a>
-			</nav>
-		</header>
-		
+	<body class={bodyClass}>
+		{!hideDefaultHeader && (
+			<header class="w-full bg-[#FFFFFF] text-[#000000] border-b-[3px] border-[#000000]">
+				<div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-4 flex justify-between items-center gap-4">
+					<a
+						href="/"
+						class="font-display text-3xl sm:text-4xl tracking-[0.06em] leading-none text-[#000000] hover:opacity-75 transition-opacity"
+					>
+						Pedro.dev
+					</a>
+
+					<nav class="flex items-center gap-3 sm:gap-4" aria-label="Navegación principal">
+						<a
+							href="/"
+							aria-current={isHomeRoute ? 'page' : undefined}
+							class:list={[
+								'inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 font-fira text-xs sm:text-sm font-bold uppercase tracking-[0.1em] border-2 border-[#000000] transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[3px_3px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none',
+								isHomeRoute ? 'bg-[#000000] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#000000]'
+							]}
+						>
+							Portafolio
+						</a>
+						<a
+							href="/blog"
+							aria-current={isBlogRoute ? 'page' : undefined}
+							class:list={[
+								'inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 font-fira text-xs sm:text-sm font-bold uppercase tracking-[0.1em] border-2 border-[#000000] transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[3px_3px_0px_#000000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none',
+								isBlogRoute ? 'bg-[#000000] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#000000]'
+							]}
+						>
+							Blog
+						</a>
+					</nav>
+				</div>
+			</header>
+		)}
+
 		<slot />
 
 		<script define:vars={{ API_BASE }}>
@@ -39,6 +91,6 @@ const API_BASE = import.meta.env.PUBLIC_API_URL || 'http://localhost:3000';
 	body {
 		margin: 0;
 		width: 100%;
-		height: 100%;
+		min-height: 100%;
 	}
 </style>

@@ -1,0 +1,137 @@
+---
+const languages = [
+  {
+    name: 'PYTHON',
+    code: 'PY',
+    role: 'Scripts · Backend · Datos',
+  },
+  {
+    name: 'C++',
+    code: 'C++',
+    role: 'Algoritmos · Rendimiento',
+  },
+  {
+    name: 'JAVASCRIPT',
+    code: 'JS',
+    role: 'Web · Full Stack · UI',
+  },
+];
+---
+
+<section id="lenguajes" class="bg-[#000000] text-[#FFC62F] pt-14 pb-8 sm:pt-20 sm:pb-10 lg:pt-24 lg:pb-12">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12">
+    <!-- Section Header -->
+    <div class="flex items-center justify-between text-[11px] sm:text-xs font-fira font-semibold uppercase tracking-[0.18em] text-[#FFC62F]/80 mb-2">
+      <span>01 / EL ARSENAL</span>
+      <span>TECH</span>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-9 sm:mb-12">
+      <h2 class="font-display text-5xl sm:text-6xl lg:text-7xl tracking-[0.06em] leading-none text-[#FFC62F]">
+        LENGUAJES
+      </h2>
+      <p class="hidden sm:block text-xs lg:text-sm font-fira text-[#FFC62F]/75 max-w-xs text-right">
+        Herramientas base para construir sistemas rápidos, claros y mantenibles.
+      </p>
+    </div>
+
+    <!-- 3-Column Grid (Mobile & Desktop) -->
+    <div class="grid grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
+      <!-- PYTHON -->
+      <div class="group flex flex-col items-center text-center p-3 sm:p-6 lg:p-8 bg-[#000000] border-[3px] border-transparent sm:border-[#FFC62F]/25 hover:border-[#FFC62F] hover:-translate-y-1 hover:shadow-[6px_6px_0px_#FD0005] transition-all duration-200">
+        <div class="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex items-center justify-center mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105">
+          <!-- Minimalist Yellow Python Icon -->
+          <svg
+            viewBox="0 0 64 64"
+            class="w-full h-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M31.7 6C19.6 6 20.4 11.2 20.4 11.2V16.8H32.1V18.6H15.8C15.8 18.6 8 17.7 8 29.8C8 41.9 14.8 41.5 14.8 41.5H18.9V35.8C18.9 35.8 18.7 29 25.6 29H37.1C37.1 29 43.5 29.1 43.5 22.8V12.4C43.5 12.4 44.5 6 31.7 6ZM25.4 9.7C26.6 9.7 27.6 10.7 27.6 11.9C27.6 13.1 26.6 14.1 25.4 14.1C24.2 14.1 23.2 13.1 23.2 11.9C23.2 10.7 24.2 9.7 25.4 9.7Z"
+              fill="#FFC62F"
+            />
+            <path
+              d="M32.3 58C44.4 58 43.6 52.8 43.6 52.8V47.2H31.9V45.4H48.2C48.2 45.4 56 46.3 56 34.2C56 22.1 49.2 22.5 49.2 22.5H45.1V28.2C45.1 28.2 45.3 35 38.4 35H26.9C26.9 35 20.5 34.9 20.5 41.2V51.6C20.5 51.6 19.5 58 32.3 58ZM38.6 54.3C37.4 54.3 36.4 53.3 36.4 52.1C36.4 50.9 37.4 49.9 38.6 49.9C39.8 49.9 40.8 50.9 40.8 52.1C40.8 53.3 39.8 54.3 38.6 54.3Z"
+              fill="#FFC62F"
+            />
+          </svg>
+        </div>
+        <span class="font-fira font-bold text-[11px] sm:text-sm lg:text-base tracking-[0.14em] text-[#FFC62F]">
+          {languages[0].name}
+        </span>
+        <span class="hidden sm:block mt-1.5 text-[11px] font-fira text-[#FFC62F]/65">
+          {languages[0].role}
+        </span>
+      </div>
+
+      <!-- C++ -->
+      <div class="group flex flex-col items-center text-center p-3 sm:p-6 lg:p-8 bg-[#000000] border-[3px] border-transparent sm:border-[#FFC62F]/25 hover:border-[#FFC62F] hover:-translate-y-1 hover:shadow-[6px_6px_0px_#FD0005] transition-all duration-200">
+        <div class="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex items-center justify-center mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105">
+          <!-- Minimalist Yellow C++ Badge Icon -->
+          <svg
+            viewBox="0 0 64 64"
+            class="w-full h-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect x="6" y="6" width="52" height="52" rx="10" fill="#FFC62F" />
+            <text
+              x="32"
+              y="39"
+              text-anchor="middle"
+              fill="#000000"
+              font-family="'Fira Code', monospace"
+              font-weight="700"
+              font-size="21"
+              letter-spacing="-1"
+            >
+              C++
+            </text>
+          </svg>
+        </div>
+        <span class="font-fira font-bold text-[11px] sm:text-sm lg:text-base tracking-[0.14em] text-[#FFC62F]">
+          {languages[1].name}
+        </span>
+        <span class="hidden sm:block mt-1.5 text-[11px] font-fira text-[#FFC62F]/65">
+          {languages[1].role}
+        </span>
+      </div>
+
+      <!-- JAVASCRIPT -->
+      <div class="group flex flex-col items-center text-center p-3 sm:p-6 lg:p-8 bg-[#000000] border-[3px] border-transparent sm:border-[#FFC62F]/25 hover:border-[#FFC62F] hover:-translate-y-1 hover:shadow-[6px_6px_0px_#FD0005] transition-all duration-200">
+        <div class="w-14 h-14 sm:w-20 sm:h-20 lg:w-24 lg:h-24 flex items-center justify-center mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105">
+          <!-- Minimalist Yellow JS Square Icon -->
+          <svg
+            viewBox="0 0 64 64"
+            class="w-full h-full"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect x="6" y="6" width="52" height="52" fill="#FFC62F" />
+            <text
+              x="34"
+              y="44"
+              text-anchor="middle"
+              fill="#000000"
+              font-family="'Fira Code', monospace"
+              font-weight="700"
+              font-size="26"
+            >
+              JS
+            </text>
+          </svg>
+        </div>
+        <span class="font-fira font-bold text-[11px] sm:text-sm lg:text-base tracking-[0.14em] text-[#FFC62F]">
+          {languages[2].name}
+        </span>
+        <span class="hidden sm:block mt-1.5 text-[11px] font-fira text-[#FFC62F]/65">
+          {languages[2].role}
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,1 +1,99 @@
 @import "tailwindcss";
+
+@theme {
+  --color-woodblock-yellow: #FFC62F;
+  --color-woodblock-black: #000000;
+  --color-woodblock-red: #FD0005;
+  --color-woodblock-white: #FFFFFF;
+
+  --font-display: "Bebas Neue", Impact, sans-serif;
+  --font-woodblock: "Shojumaru", "Bebas Neue", cursive;
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Neo-brutalist & Japanese woodblock utilities */
+.portfolio-shell {
+  font-family: var(--font-mono);
+  background-color: #000000;
+  color: #000000;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-woodblock {
+  font-family: var(--font-woodblock);
+}
+
+.font-fira {
+  font-family: var(--font-mono);
+}
+
+.brutal-border {
+  border: 3px solid #000000;
+}
+
+.brutal-border-red {
+  border: 3px solid #FD0005;
+}
+
+.brutal-border-yellow {
+  border: 3px solid #FFC62F;
+}
+
+.brutal-shadow-black {
+  box-shadow: 5px 5px 0px 0px #000000;
+}
+
+.brutal-shadow-red {
+  box-shadow: 6px 6px 0px 0px #FD0005;
+}
+
+.brutal-shadow-yellow {
+  box-shadow: 6px 6px 0px 0px #FFC62F;
+}
+
+/* Infinite Frameworks Marquee */
+@keyframes woodblock-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+  user-select: none;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: woodblock-marquee 20s linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
+/* Clean scrollbar hide for mobile project carousel */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

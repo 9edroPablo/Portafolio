@@ -3,197 +3,710 @@ export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 ---
 
-<Layout>
-  <main class="max-w-5xl mx-auto px-6 py-12 font-sans space-y-12">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <h1 class="text-3xl font-extrabold text-gray-900">Panel de Administración</h1>
-        <p class="text-sm text-gray-500 mt-1">Crea, previsualiza, publica o archiva tus artículos.</p>
-      </div>
-      <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2">
+<Layout
+  title="CMS — Panel de Administración | Pedro.dev"
+  description="Editor de artículos y gestor de publicaciones para el blog personal de Pedro.dev."
+  bodyClass="bg-[#FFFFFF] text-[#000000] font-fira antialiased selection:bg-[#000000] selection:text-[#FFFFFF]"
+>
+  <div id="cms-root" class="min-h-[calc(100vh-75px)] flex flex-col bg-[#FFFFFF] text-[#000000]">
+    <!-- TOP CMS UTILITY & ACTION BAR -->
+    <div class="sticky top-0 z-30 w-full bg-[#FFFFFF] border-b-[3px] border-[#000000]">
+      <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Sidebar Toggle + Global Metrics -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            id="toggle-sidebar-btn"
+            aria-expanded="true"
+            aria-controls="cms-sidebar"
+            class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#FFFFFF] text-[#000000] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.08em] hover:shadow-[3px_3px_0px_#000000] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-0 active:translate-y-0 active:shadow-none transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" />
+              <line x1="9" y1="4" x2="9" y2="20" />
+            </svg>
+            <span id="toggle-sidebar-label">Ocultar panel</span>
+          </button>
+
+          <div class="hidden xl:flex items-center gap-2 text-[11px] font-fira font-bold uppercase tracking-[0.08em]">
+            <span class="px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF]">
+              SITIO: <strong id="total-site-visits">0</strong>
+            </span>
+            <span class="px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF]">
+              LECTURAS: <strong id="total-post-views">0</strong>
+            </span>
+          </div>
+
+          <span
+            id="active-status-badge"
+            class="px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-[11px] font-fira font-bold uppercase tracking-[0.1em]"
+          >
+            NUEVO BORRADOR
+          </span>
+        </div>
+
+        <!-- Right: Admin Key + Contextual Document Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
           <input
             type="password"
             id="admin-key-input"
-            placeholder="Clave Admin (opcional en local)"
-            class="px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            title="Si configuraste ADMIN_SECRET en backend/.env, ingresa la clave aquí"
+            placeholder="Clave Admin"
+            title="Si configuraste ADMIN_SECRET en backend/.env, ingrésala aquí"
+            class="w-32 sm:w-40 px-2.5 py-1.5 text-xs font-fira bg-[#FFFFFF] text-[#000000] placeholder:text-[#000000]/45 border-2 border-[#000000] focus:outline-none focus:shadow-[3px_3px_0px_#000000]"
           />
-        </div>
-        <a href="/blog" class="text-sm font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
-          Ir al Blog Público &rarr;
-        </a>
-      </div>
-    </div>
-    
-    <!-- SECCIÓN 1: FORMULARIO DE CREACIÓN -->
-    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-      <h2 class="text-xl font-bold mb-6 text-gray-900">Crear Nuevo Artículo</h2>
-      
-      <!-- Agregamos enctype="multipart/form-data" para permitir subida de archivos -->
-      <form id="post-form" class="space-y-6" enctype="multipart/form-data">
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Título del artículo</label>
-            <input type="text" id="title-input" name="title" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Slug (URL amigable)</label>
-            <input type="text" id="slug-input" name="slug" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-          </div>
-        </div>
 
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">Resumen</label>
-          <textarea name="summary" rows="2" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
-        </div>
-
-        <!-- SECCIÓN: Tecnologías -->
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">Tecnologías (separadas por coma)</label>
-          <input type="text" name="technologies" placeholder="ej. astro, nodejs, react" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-        </div>
-
-        <!-- SECCIÓN: Imágenes -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Imagen de Portada</label>
-            <input type="file" name="coverImage" accept="image/*" class="w-full text-sm text-gray-600">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Imagen de Contenido</label>
-            <input type="file" name="contentImage" accept="image/*" class="w-full text-sm text-gray-600">
-          </div>
-        </div>
-
-        <!-- SECCIÓN: Estilos Dinámicos -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Color de Fondo</label>
-            <input type="color" name="bgColor" value="#ffffff" class="w-full h-10 rounded cursor-pointer border-0">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Color de Texto</label>
-            <input type="color" name="textColor" value="#1f2937" class="w-full h-10 rounded cursor-pointer border-0">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">Tipografía del Título</label>
-            <select name="titleFont" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-              <option value="sans-serif">Sans Serif (Moderna)</option>
-              <option value="serif">Serif (Clásica)</option>
-              <option value="monospace">Monospace (Código)</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-2">Contenido Completo</label>
-          <textarea name="content" rows="6" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"></textarea>
-        </div>
-
-        <button type="submit" id="submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors cursor-pointer">
-          Guardar como Borrador
-        </button>
-      </form>
-      
-      <div id="status-message" class="mt-4 hidden p-4 rounded-lg font-semibold text-center"></div>
-    </div>
-
-    <!-- SECCIÓN 2: GESTIÓN DE ARTÍCULOS Y PESTAÑAS -->
-    <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-      <!-- Tarjetas de Métricas Globales (Solo visibles en /admin) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-        <div class="flex items-center justify-between p-5 rounded-xl bg-blue-50 border border-blue-100">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Visitas Totales a la Página</p>
-            <p id="total-site-visits" class="text-3xl font-extrabold text-gray-900 mt-1">0</p>
-          </div>
-          <span class="text-3xl">🌐</span>
-        </div>
-        <div class="flex items-center justify-between p-5 rounded-xl bg-indigo-50 border border-indigo-100">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Vistas Totales en Artículos</p>
-            <p id="total-post-views" class="text-3xl font-extrabold text-gray-900 mt-1">0</p>
-          </div>
-          <span class="text-3xl">📖</span>
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <h2 class="text-xl font-bold text-gray-900">Gestión de Artículos</h2>
-        
-        <!-- Pestañas (Tabs) -->
-        <div class="inline-flex bg-gray-100 p-1 rounded-xl" role="tablist">
           <button
             type="button"
-            data-status="draft"
-            class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer bg-white text-blue-600 shadow-sm"
+            id="preview-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] text-[#000000] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.08em] hover:shadow-[3px_3px_0px_#000000] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all cursor-pointer"
           >
-            Borradores
+            <span>Previsualizar</span>
           </button>
+
           <button
             type="button"
-            data-status="published"
-            class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer text-gray-600 hover:text-gray-900"
+            id="save-draft-btn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#FFFFFF] text-[#000000] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.08em] hover:shadow-[3px_3px_0px_#000000] hover:-translate-x-[1px] hover:-translate-y-[1px] transition-all cursor-pointer"
           >
-            Publicados
+            <span>Guardar</span>
           </button>
+
           <button
             type="button"
-            data-status="archived"
-            class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer text-gray-600 hover:text-gray-900"
+            id="publish-btn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#000000] text-[#FFFFFF] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.08em] hover:bg-[#FFFFFF] hover:text-[#000000] hover:shadow-[3px_3px_0px_#000000] transition-all cursor-pointer"
           >
-            Archivados
+            <span>Publicar</span>
+          </button>
+
+          <button
+            type="button"
+            id="archive-btn"
+            class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#000000] text-[#FFFFFF] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.08em] hover:bg-[#FFFFFF] hover:text-[#000000] hover:shadow-[3px_3px_0px_#000000] transition-all cursor-pointer"
+          >
+            <span>Archivar</span>
+          </button>
+
+          <button
+            type="button"
+            id="restore-draft-btn"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] text-[#000000] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.08em] hover:shadow-[3px_3px_0px_#000000] transition-all cursor-pointer"
+          >
+            <span>Mover a borrador</span>
+          </button>
+
+          <button
+            type="button"
+            id="delete-btn"
+            class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FFFFFF] text-[#000000] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.08em] hover:bg-[#000000] hover:text-[#FFFFFF] transition-all cursor-pointer"
+          >
+            <span>Eliminar</span>
           </button>
         </div>
       </div>
 
-      <!-- Mensaje de feedback al cambiar estado -->
-      <div id="list-feedback" class="mb-4 hidden p-3 rounded-lg text-sm font-semibold text-center"></div>
+      <!-- Inline Toast / Feedback Strip -->
+      <div
+        id="cms-feedback"
+        role="status"
+        aria-live="polite"
+        class="hidden px-4 sm:px-6 py-2 text-xs font-fira font-bold uppercase tracking-[0.08em] border-t-2 border-[#000000]"
+      ></div>
+    </div>
 
-      <!-- Contenedor dinámico de la lista de artículos -->
-      <div id="posts-container" class="space-y-4">
-        <p class="text-gray-500 text-center py-8">Cargando artículos...</p>
+    <!-- SPLIT WORKSPACE: COLLAPSIBLE SIDEBAR + WORD-STYLE EDITOR -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0 relative">
+      <!-- LEFT PANEL: COLLAPSIBLE SIDEBAR -->
+      <aside
+        id="cms-sidebar"
+        aria-label="Lista de publicaciones"
+        class="w-full lg:w-[340px] xl:w-[370px] shrink-0 bg-[#FFFFFF] border-b-[3px] lg:border-b-0 lg:border-r-[3px] border-[#000000] flex flex-col transition-all duration-300 ease-out overflow-hidden"
+      >
+        <div class="p-4 border-b-2 border-[#000000] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h1 class="font-display text-3xl tracking-[0.06em] leading-none text-[#000000]">
+              PUBLICACIONES
+            </h1>
+            <span id="sidebar-total-count" class="px-2 py-0.5 bg-[#000000] text-[#FFFFFF] text-[10px] font-fira font-bold uppercase">
+              0
+            </span>
+          </div>
+
+          <button
+            type="button"
+            id="new-post-btn"
+            class="w-full py-2.5 px-4 bg-[#000000] text-[#FFFFFF] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.12em] shadow-[3px_3px_0px_#000000] hover:bg-[#FFFFFF] hover:text-[#000000] transition-colors cursor-pointer"
+          >
+            + Nueva publicación
+          </button>
+
+          <!-- Filter Tabs -->
+          <div class="grid grid-cols-4 gap-1" role="tablist" aria-label="Filtrar por estado">
+            <button
+              type="button"
+              data-filter="all"
+              class="filter-tab py-1.5 text-[10px] font-fira font-bold uppercase tracking-[0.06em] border-2 border-[#000000] bg-[#000000] text-[#FFFFFF] cursor-pointer"
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              data-filter="draft"
+              class="filter-tab py-1.5 text-[10px] font-fira font-bold uppercase tracking-[0.06em] border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] cursor-pointer"
+            >
+              Borr.
+            </button>
+            <button
+              type="button"
+              data-filter="published"
+              class="filter-tab py-1.5 text-[10px] font-fira font-bold uppercase tracking-[0.06em] border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] cursor-pointer"
+            >
+              Publ.
+            </button>
+            <button
+              type="button"
+              data-filter="archived"
+              class="filter-tab py-1.5 text-[10px] font-fira font-bold uppercase tracking-[0.06em] border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] cursor-pointer"
+            >
+              Arch.
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Posts List -->
+        <div
+          id="posts-list"
+          class="flex-1 overflow-y-auto p-3 space-y-2.5 max-h-[380px] lg:max-h-[calc(100vh-260px)]"
+        >
+          <p class="text-xs font-fira text-[#000000]/60 text-center py-8">
+            Cargando publicaciones...
+          </p>
+        </div>
+
+        <!-- Compact Mobile/Tablet Metrics Footer in Sidebar -->
+        <div class="xl:hidden px-4 py-2.5 border-t-2 border-[#000000] flex items-center justify-between text-[11px] font-fira font-bold uppercase">
+          <span>SITIO: <strong id="mobile-site-visits">0</strong></span>
+          <span>LECTURAS: <strong id="mobile-post-views">0</strong></span>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: WORD / DOCS STYLE EDITOR -->
+      <main class="flex-1 min-w-0 flex flex-col bg-[#FFFFFF]">
+        <!-- READ-ONLY BANNER FOR PUBLISHED POSTS -->
+        <div
+          id="readonly-banner"
+          class="hidden px-4 sm:px-8 py-3 bg-[#000000] text-[#FFFFFF] border-b-[3px] border-[#000000] flex flex-wrap items-center justify-between gap-3 text-xs font-fira"
+        >
+          <div class="flex items-center gap-2.5 font-bold uppercase tracking-[0.08em]">
+            <span class="px-2 py-0.5 bg-[#FFFFFF] text-[#000000] text-[10px]">SOLO LECTURA</span>
+            <span>Artículo publicado — solo lectura. Solo puedes archivarlo.</span>
+          </div>
+          <a
+            id="view-live-post-link"
+            href="/blog"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-3 py-1 bg-[#FFFFFF] text-[#000000] font-bold uppercase tracking-[0.08em] text-[11px] border-2 border-[#FFFFFF] hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors"
+          >
+            Ver en Blog ↗
+          </a>
+        </div>
+
+        <!-- STICKY WORD-STYLE FORMATTING + METADATA TOOLBAR -->
+        <div class="sticky top-[57px] z-20 bg-[#FFFFFF] border-b-[3px] border-[#000000]">
+          <!-- Row 1: Rich Text Formatting Buttons -->
+          <div class="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#000000]/15">
+            <div id="formatting-toolbar" class="flex flex-wrap items-center gap-1.5" role="toolbar" aria-label="Formato de texto">
+              <button type="button" data-format="bold" title="Negrita (Ctrl/Cmd + B)" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                B
+              </button>
+              <button type="button" data-format="italic" title="Cursiva (Ctrl/Cmd + I)" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira italic font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                I
+              </button>
+              <span class="w-[2px] h-5 bg-[#000000]/20 mx-0.5" aria-hidden="true"></span>
+              <button type="button" data-format="h2" title="Título H2" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                H2
+              </button>
+              <button type="button" data-format="h3" title="Subtítulo H3" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                H3
+              </button>
+              <span class="w-[2px] h-5 bg-[#000000]/20 mx-0.5" aria-hidden="true"></span>
+              <button type="button" data-format="list" title="Lista con viñetas" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                • Lista
+              </button>
+              <button type="button" data-format="quote" title="Cita" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                “ Cita
+              </button>
+              <button type="button" data-format="code" title="Bloque de código" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                &lt;/&gt; Código
+              </button>
+              <span class="w-[2px] h-5 bg-[#000000]/20 mx-0.5" aria-hidden="true"></span>
+              <button type="button" data-format="link" title="Insertar enlace" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                Enlace
+              </button>
+              <button type="button" data-format="image" title="Insertar imagen en el cuerpo" class="fmt-btn px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira font-bold hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+                + Imagen
+              </button>
+            </div>
+
+            <!-- Right: Editor View Mode + Metadata Fold Toggle -->
+            <div class="flex items-center gap-2">
+              <div class="inline-flex border-2 border-[#000000]" role="group" aria-label="Modo de visualización del lienzo">
+                <button type="button" data-editor-mode="write" class="mode-btn px-2.5 py-1 text-[11px] font-fira font-bold uppercase bg-[#000000] text-[#FFFFFF] cursor-pointer">
+                  Escribir
+                </button>
+                <button type="button" data-editor-mode="split" class="mode-btn px-2.5 py-1 text-[11px] font-fira font-bold uppercase bg-[#FFFFFF] text-[#000000] border-l-2 border-[#000000] cursor-pointer">
+                  Dividida
+                </button>
+                <button type="button" data-editor-mode="visual" class="mode-btn px-2.5 py-1 text-[11px] font-fira font-bold uppercase bg-[#FFFFFF] text-[#000000] border-l-2 border-[#000000] cursor-pointer">
+                  Visual
+                </button>
+              </div>
+
+              <button
+                type="button"
+                id="toggle-meta-btn"
+                aria-expanded="true"
+                class="px-2.5 py-1 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-[11px] font-fira font-bold uppercase hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+              >
+                Metadatos ▾
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Image Inserter Popover (hidden by default) -->
+          <div
+            id="inline-image-panel"
+            class="hidden px-4 sm:px-6 py-3 bg-[#FFFFFF] border-b-2 border-[#000000] flex flex-wrap items-end gap-3"
+          >
+            <div class="flex-1 min-w-[200px]">
+              <label for="inline-img-url" class="block text-[10px] font-fira font-bold uppercase tracking-[0.12em] mb-1">
+                URL de imagen o sube un archivo
+              </label>
+              <input
+                type="url"
+                id="inline-img-url"
+                placeholder="https://..."
+                class="w-full px-2.5 py-1.5 text-xs font-fira border-2 border-[#000000] bg-[#FFFFFF] focus:outline-none"
+              />
+            </div>
+            <div class="w-44">
+              <label for="inline-img-alt" class="block text-[10px] font-fira font-bold uppercase tracking-[0.12em] mb-1">
+                Texto alternativo
+              </label>
+              <input
+                type="text"
+                id="inline-img-alt"
+                placeholder="Descripción..."
+                class="w-full px-2.5 py-1.5 text-xs font-fira border-2 border-[#000000] bg-[#FFFFFF] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="inline-flex items-center px-3 py-1.5 border-2 border-[#000000] bg-[#FFFFFF] text-xs font-fira font-bold uppercase cursor-pointer hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors">
+                <span>Subir archivo</span>
+                <input type="file" id="inline-img-file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+            <button
+              type="button"
+              id="confirm-inline-img-btn"
+              class="px-3.5 py-1.5 bg-[#000000] text-[#FFFFFF] border-2 border-[#000000] text-xs font-fira font-bold uppercase cursor-pointer hover:bg-[#FFFFFF] hover:text-[#000000]"
+            >
+              Insertar
+            </button>
+            <button
+              type="button"
+              id="cancel-inline-img-btn"
+              class="px-2.5 py-1.5 border-2 border-[#000000] bg-[#FFFFFF] text-xs font-fira font-bold uppercase cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- Row 2: Post Metadata & Theme Controls -->
+          <div id="metadata-panel" class="px-4 sm:px-6 py-3 bg-[#FFFFFF]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3 items-end">
+              <!-- Slug -->
+              <div class="xl:col-span-3">
+                <label for="slug-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.12em] mb-1">
+                  Slug (URL)
+                </label>
+                <input
+                  type="text"
+                  id="slug-input"
+                  name="slug"
+                  placeholder="mi-nuevo-articulo"
+                  required
+                  class="meta-field w-full px-2.5 py-1.5 text-xs font-fira border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] focus:outline-none focus:shadow-[3px_3px_0px_#000000]"
+                />
+              </div>
+
+              <!-- Technologies -->
+              <div class="xl:col-span-3">
+                <label for="technologies-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.12em] mb-1">
+                  Tecnologías (coma)
+                </label>
+                <input
+                  type="text"
+                  id="technologies-input"
+                  name="technologies"
+                  placeholder="astro, nodejs, mongodb"
+                  class="meta-field w-full px-2.5 py-1.5 text-xs font-fira border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] focus:outline-none focus:shadow-[3px_3px_0px_#000000]"
+                />
+              </div>
+
+              <!-- Cover Image -->
+              <div class="xl:col-span-2">
+                <label for="cover-image-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.12em] mb-1">
+                  Portada <span id="cover-status-tag" class="font-normal opacity-60"></span>
+                </label>
+                <input
+                  type="file"
+                  id="cover-image-input"
+                  name="coverImage"
+                  accept="image/*"
+                  class="meta-field block w-full text-[11px] font-fira border-2 border-[#000000] p-1 bg-[#FFFFFF] file:mr-2 file:px-2 file:py-0.5 file:border-0 file:bg-[#000000] file:text-[#FFFFFF] file:text-[10px] file:font-bold file:uppercase file:cursor-pointer"
+                />
+              </div>
+
+              <!-- Content Image -->
+              <div class="xl:col-span-1">
+                <label for="content-image-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.12em] mb-1 truncate" title="Imagen de contenido al final del artículo">
+                  Img. extra <span id="content-img-status-tag" class="font-normal opacity-60"></span>
+                </label>
+                <input
+                  type="file"
+                  id="content-image-input"
+                  name="contentImage"
+                  accept="image/*"
+                  class="meta-field block w-full text-[10px] font-fira border-2 border-[#000000] p-1 bg-[#FFFFFF] file:px-1.5 file:py-0.5 file:border-0 file:bg-[#000000] file:text-[#FFFFFF] file:text-[10px] file:font-bold file:uppercase file:cursor-pointer"
+                />
+              </div>
+
+              <!-- bgColor + textColor + titleFont -->
+              <div class="sm:col-span-2 xl:col-span-3 grid grid-cols-3 gap-2">
+                <div>
+                  <label for="bg-color-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.1em] mb-1">
+                    Fondo
+                  </label>
+                  <div class="flex items-center border-2 border-[#000000] p-0.5 bg-[#FFFFFF]">
+                    <input
+                      type="color"
+                      id="bg-color-input"
+                      name="bgColor"
+                      value="#ffffff"
+                      class="meta-field w-full h-6 cursor-pointer border-0 bg-transparent p-0"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="text-color-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.1em] mb-1">
+                    Texto
+                  </label>
+                  <div class="flex items-center border-2 border-[#000000] p-0.5 bg-[#FFFFFF]">
+                    <input
+                      type="color"
+                      id="text-color-input"
+                      name="textColor"
+                      value="#1f2937"
+                      class="meta-field w-full h-6 cursor-pointer border-0 bg-transparent p-0"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="title-font-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.1em] mb-1">
+                    Fuente
+                  </label>
+                  <select
+                    id="title-font-input"
+                    name="titleFont"
+                    class="meta-field w-full px-1.5 py-1.5 text-[11px] font-fira border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] focus:outline-none"
+                  >
+                    <option value="sans-serif">Sans</option>
+                    <option value="serif">Serif</option>
+                    <option value="monospace">Mono</option>
+                    <option value="Bebas Neue">Bebas</option>
+                    <option value="Fira Code">Fira Code</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTERED WRITING SHEET (WORD / DOCS CANVAS) -->
+        <div class="flex-1 bg-[radial-gradient(#00000022_1px,transparent_1px)] [background-size:20px_20px] px-4 sm:px-8 lg:px-10 py-6 sm:py-10 overflow-y-auto">
+          <form id="editor-form" class="max-w-4xl mx-auto bg-[#FFFFFF] border-[3px] border-[#000000] shadow-[6px_6px_0px_#000000] p-6 sm:p-10 lg:p-14 transition-all" enctype="multipart/form-data">
+            <!-- Cover Thumbnail Strip (if post has or selects a cover image) -->
+            <div id="sheet-cover-preview-wrap" class="hidden mb-6 border-2 border-[#000000] overflow-hidden bg-[#000000]">
+              <img id="sheet-cover-preview-img" src="" alt="Vista previa de portada" class="w-full max-h-60 object-cover" />
+            </div>
+
+            <!-- Document Title -->
+            <div class="mb-5 pb-4 border-b-2 border-[#000000]/20">
+              <label for="title-input" class="sr-only">Título del artículo</label>
+              <input
+                type="text"
+                id="title-input"
+                name="title"
+                required
+                placeholder="Título del artículo..."
+                class="w-full font-display text-4xl sm:text-5xl lg:text-6xl tracking-[0.03em] leading-tight text-[#000000] placeholder:text-[#000000]/25 bg-transparent border-0 focus:outline-none"
+              />
+            </div>
+
+            <!-- Summary / Lead -->
+            <div class="mb-8 pl-4 border-l-4 border-[#000000]">
+              <label for="summary-input" class="block text-[10px] font-fira font-bold uppercase tracking-[0.14em] text-[#000000]/55 mb-1">
+                Resumen / Bajada
+              </label>
+              <textarea
+                id="summary-input"
+                name="summary"
+                rows="2"
+                required
+                placeholder="Escribe un resumen breve que aparecerá en el listado del blog..."
+                class="w-full font-fira text-sm sm:text-base leading-relaxed text-[#000000]/85 placeholder:text-[#000000]/30 bg-transparent border-0 focus:outline-none resize-none"
+              ></textarea>
+            </div>
+
+            <!-- Main Writing Area (Write / Split / Visual) -->
+            <div id="canvas-grid" class="grid grid-cols-1 gap-6">
+              <!-- Markdown Textarea Pane -->
+              <div id="write-pane">
+                <label for="content-input" class="sr-only">Contenido del artículo</label>
+                <textarea
+                  id="content-input"
+                  name="content"
+                  rows="16"
+                  required
+                  placeholder="Comienza a escribir aquí... Usa la barra superior tipo Word para aplicar negritas, títulos H2/H3, listas, citas, bloques de código, enlaces o imágenes."
+                  class="w-full min-h-[420px] font-fira text-sm sm:text-base leading-relaxed text-[#000000] placeholder:text-[#000000]/30 bg-transparent border-0 focus:outline-none resize-y"
+                ></textarea>
+              </div>
+
+              <!-- Live Visual Preview Pane (shown in Split or Visual mode) -->
+              <div
+                id="visual-pane"
+                class="hidden min-h-[420px] pt-4 lg:pt-0 lg:pl-6 border-t-2 lg:border-t-0 lg:border-l-2 border-[#000000]/20"
+              >
+                <div class="text-[10px] font-fira font-bold uppercase tracking-[0.14em] text-[#000000]/50 mb-3">
+                  Vista visual en vivo
+                </div>
+                <div id="live-visual-output" class="text-base leading-relaxed text-[#000000]"></div>
+              </div>
+            </div>
+
+            <!-- Sheet Footer Status -->
+            <div class="mt-8 pt-4 border-t-2 border-[#000000]/20 flex flex-wrap items-center justify-between gap-3 text-[11px] font-fira uppercase tracking-[0.1em] text-[#000000]/65">
+              <div class="flex items-center gap-4">
+                <span id="word-count">0 palabras</span>
+                <span id="read-time">~1 min lectura</span>
+              </div>
+              <span id="dirty-indicator" class="font-bold text-[#000000]">Listo</span>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- FULL-FIDELITY PREVIEW MODAL (EXACT REPLICA OF /blog/[slug]) -->
+  <div
+    id="preview-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preview-modal-heading"
+    class="hidden fixed inset-0 z-50 bg-[#000000]/80 p-3 sm:p-6 lg:p-10 flex items-center justify-center"
+  >
+    <div class="w-full max-w-5xl h-[92vh] bg-[#FFFFFF] border-[3px] border-[#000000] shadow-[8px_8px_0px_#000000] flex flex-col overflow-hidden">
+      <!-- Modal Top Bar (Always B&W) -->
+      <div class="px-4 sm:px-6 py-3 bg-[#FFFFFF] text-[#000000] border-b-[3px] border-[#000000] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-0.5 bg-[#000000] text-[#FFFFFF] text-[10px] font-fira font-bold uppercase tracking-[0.12em]">
+            VISTA PREVIA
+          </span>
+          <h2 id="preview-modal-heading" class="font-fira text-xs sm:text-sm font-bold uppercase tracking-[0.08em]">
+            Así se verá en /blog/<span id="preview-slug-label">...</span>
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="modal-publish-btn"
+            class="hidden px-3.5 py-1.5 bg-[#000000] text-[#FFFFFF] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.1em] hover:bg-[#FFFFFF] hover:text-[#000000] transition-colors cursor-pointer"
+          >
+            Publicar ahora
+          </button>
+          <button
+            type="button"
+            id="close-preview-btn"
+            class="px-3 py-1.5 bg-[#FFFFFF] text-[#000000] border-2 border-[#000000] font-fira text-xs font-bold uppercase tracking-[0.1em] hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+          >
+            Cerrar [Esc]
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable Article Preview Body (uses real bgColor, textColor, titleFont!) -->
+      <div id="preview-theme-canvas" class="flex-1 overflow-y-auto transition-colors">
+        <!-- Replicated Monochrome Shared Header inside Preview -->
+        <div class="w-full bg-[#FFFFFF] text-[#000000] border-b-[3px] border-[#000000] px-6 py-3 flex items-center justify-between">
+          <span class="font-display text-2xl tracking-[0.06em] leading-none">Pedro.dev</span>
+          <div class="flex items-center gap-2 font-fira text-[11px] font-bold uppercase">
+            <span class="px-2.5 py-1 border-2 border-[#000000]">Portafolio</span>
+            <span class="px-2.5 py-1 border-2 border-[#000000] bg-[#000000] text-[#FFFFFF]">Blog</span>
+          </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto px-6 py-12">
+          <span class="inline-flex items-center gap-2 mb-10 px-4 py-2 font-fira text-xs font-bold uppercase tracking-[0.12em] bg-[#FFFFFF] text-[#000000] border-2 border-[#000000] shadow-[3px_3px_0px_#000000]">
+            &larr; Volver al blog
+          </span>
+
+          <article class="space-y-8">
+            <header class="space-y-4">
+              <h1 id="preview-title" class="text-4xl md:text-5xl font-extrabold leading-tight"></h1>
+              <time id="preview-date" class="block text-sm opacity-75 font-medium"></time>
+              <div id="preview-techs" class="flex flex-wrap gap-2 pt-2"></div>
+            </header>
+
+            <div id="preview-cover-wrap" class="hidden overflow-hidden rounded-2xl shadow-sm">
+              <img id="preview-cover-img" src="" alt="Portada" class="w-full max-h-[450px] object-cover" />
+            </div>
+
+            <p id="preview-summary" class="hidden text-xl font-medium opacity-90 leading-relaxed border-l-4 border-current pl-4"></p>
+
+            <div id="preview-content" class="text-lg leading-relaxed"></div>
+
+            <div id="preview-content-img-wrap" class="hidden overflow-hidden rounded-2xl shadow-sm pt-4">
+              <img id="preview-content-img" src="" alt="Imagen de contenido" class="w-full max-h-[450px] object-cover" />
+            </div>
+          </article>
+        </div>
       </div>
     </div>
-  </main>
+  </div>
 </Layout>
 
 <script>
+  import { renderMarkdown } from '../../utils/markdown';
+
   const API_BASE = import.meta.env.PUBLIC_API_URL || 'http://localhost:3000';
   const API_URL = `${API_BASE}/api/posts`;
 
-  const form = document.getElementById('post-form') as HTMLFormElement;
-  const statusMessage = document.getElementById('status-message') as HTMLElement;
-  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
-  const titleInput = document.getElementById('title-input') as HTMLInputElement;
-  const slugInput = document.getElementById('slug-input') as HTMLInputElement;
-  const adminKeyInput = document.getElementById('admin-key-input') as HTMLInputElement;
-
-  const tabButtons = document.querySelectorAll('.tab-btn');
-  const postsContainer = document.getElementById('posts-container') as HTMLElement;
-  const listFeedback = document.getElementById('list-feedback') as HTMLElement;
-  const totalSiteVisitsEl = document.getElementById('total-site-visits') as HTMLElement;
-  const totalPostViewsEl = document.getElementById('total-post-views') as HTMLElement;
-
-  let currentStatus = 'draft';
-
-  // Función para cargar las métricas globales en el panel de administración
-  async function loadMetrics() {
-    try {
-      const response = await fetch(`${API_BASE}/api/metrics`);
-      if (response.ok) {
-        const data = await response.json();
-        if (totalSiteVisitsEl) totalSiteVisitsEl.textContent = String(data.totalVisits ?? 0);
-        if (totalPostViewsEl) totalPostViewsEl.textContent = String(data.totalPostViews ?? 0);
-      }
-    } catch (error) {
-      // Fallo silencioso si el endpoint aún no responde
-    }
+  interface PostRecord {
+    _id: string;
+    title: string;
+    slug: string;
+    summary: string;
+    content: string;
+    status: 'draft' | 'published' | 'archived';
+    publishedAt?: string;
+    technologies?: string[];
+    coverImage?: string;
+    contentImage?: string;
+    bgColor?: string;
+    textColor?: string;
+    titleFont?: string;
+    views?: number;
   }
 
-  // Persistencia opcional de la clave de administrador en sessionStorage
+  // DOM References
+  const sidebarEl = document.getElementById('cms-sidebar') as HTMLElement;
+  const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn') as HTMLButtonElement;
+  const toggleSidebarLabel = document.getElementById('toggle-sidebar-label') as HTMLElement;
+  const postsListEl = document.getElementById('posts-list') as HTMLElement;
+  const sidebarTotalCountEl = document.getElementById('sidebar-total-count') as HTMLElement;
+  const filterTabBtns = Array.from(document.querySelectorAll('.filter-tab')) as HTMLButtonElement[];
+  const newPostBtn = document.getElementById('new-post-btn') as HTMLButtonElement;
+
+  const adminKeyInput = document.getElementById('admin-key-input') as HTMLInputElement;
+  const activeStatusBadge = document.getElementById('active-status-badge') as HTMLElement;
+  const cmsFeedback = document.getElementById('cms-feedback') as HTMLElement;
+  const readonlyBanner = document.getElementById('readonly-banner') as HTMLElement;
+  const viewLivePostLink = document.getElementById('view-live-post-link') as HTMLAnchorElement;
+
+  const previewBtn = document.getElementById('preview-btn') as HTMLButtonElement;
+  const saveDraftBtn = document.getElementById('save-draft-btn') as HTMLButtonElement;
+  const publishBtn = document.getElementById('publish-btn') as HTMLButtonElement;
+  const archiveBtn = document.getElementById('archive-btn') as HTMLButtonElement;
+  const restoreDraftBtn = document.getElementById('restore-draft-btn') as HTMLButtonElement;
+  const deleteBtn = document.getElementById('delete-btn') as HTMLButtonElement;
+
+  const titleInput = document.getElementById('title-input') as HTMLInputElement;
+  const slugInput = document.getElementById('slug-input') as HTMLInputElement;
+  const summaryInput = document.getElementById('summary-input') as HTMLTextAreaElement;
+  const technologiesInput = document.getElementById('technologies-input') as HTMLInputElement;
+  const coverImageInput = document.getElementById('cover-image-input') as HTMLInputElement;
+  const contentImageInput = document.getElementById('content-image-input') as HTMLInputElement;
+  const coverStatusTag = document.getElementById('cover-status-tag') as HTMLElement;
+  const contentImgStatusTag = document.getElementById('content-img-status-tag') as HTMLElement;
+  const bgColorInput = document.getElementById('bg-color-input') as HTMLInputElement;
+  const textColorInput = document.getElementById('text-color-input') as HTMLInputElement;
+  const titleFontInput = document.getElementById('title-font-input') as HTMLSelectElement;
+  const contentInput = document.getElementById('content-input') as HTMLTextAreaElement;
+
+  const sheetCoverWrap = document.getElementById('sheet-cover-preview-wrap') as HTMLElement;
+  const sheetCoverImg = document.getElementById('sheet-cover-preview-img') as HTMLImageElement;
+
+  const formattingBtns = Array.from(document.querySelectorAll('.fmt-btn')) as HTMLButtonElement[];
+  const metaFields = Array.from(document.querySelectorAll('.meta-field')) as (HTMLInputElement | HTMLSelectElement)[];
+  const modeBtns = Array.from(document.querySelectorAll('.mode-btn')) as HTMLButtonElement[];
+  const toggleMetaBtn = document.getElementById('toggle-meta-btn') as HTMLButtonElement;
+  const metadataPanel = document.getElementById('metadata-panel') as HTMLElement;
+
+  const inlineImagePanel = document.getElementById('inline-image-panel') as HTMLElement;
+  const inlineImgUrlInput = document.getElementById('inline-img-url') as HTMLInputElement;
+  const inlineImgAltInput = document.getElementById('inline-img-alt') as HTMLInputElement;
+  const inlineImgFileInput = document.getElementById('inline-img-file') as HTMLInputElement;
+  const confirmInlineImgBtn = document.getElementById('confirm-inline-img-btn') as HTMLButtonElement;
+  const cancelInlineImgBtn = document.getElementById('cancel-inline-img-btn') as HTMLButtonElement;
+
+  const canvasGrid = document.getElementById('canvas-grid') as HTMLElement;
+  const writePane = document.getElementById('write-pane') as HTMLElement;
+  const visualPane = document.getElementById('visual-pane') as HTMLElement;
+  const liveVisualOutput = document.getElementById('live-visual-output') as HTMLElement;
+  const wordCountEl = document.getElementById('word-count') as HTMLElement;
+  const readTimeEl = document.getElementById('read-time') as HTMLElement;
+  const dirtyIndicatorEl = document.getElementById('dirty-indicator') as HTMLElement;
+
+  const previewModal = document.getElementById('preview-modal') as HTMLElement;
+  const closePreviewBtn = document.getElementById('close-preview-btn') as HTMLButtonElement;
+  const modalPublishBtn = document.getElementById('modal-publish-btn') as HTMLButtonElement;
+  const previewSlugLabel = document.getElementById('preview-slug-label') as HTMLElement;
+  const previewThemeCanvas = document.getElementById('preview-theme-canvas') as HTMLElement;
+  const previewTitle = document.getElementById('preview-title') as HTMLElement;
+  const previewDate = document.getElementById('preview-date') as HTMLElement;
+  const previewTechs = document.getElementById('preview-techs') as HTMLElement;
+  const previewCoverWrap = document.getElementById('preview-cover-wrap') as HTMLElement;
+  const previewCoverImg = document.getElementById('preview-cover-img') as HTMLImageElement;
+  const previewSummary = document.getElementById('preview-summary') as HTMLElement;
+  const previewContent = document.getElementById('preview-content') as HTMLElement;
+  const previewContentImgWrap = document.getElementById('preview-content-img-wrap') as HTMLElement;
+  const previewContentImg = document.getElementById('preview-content-img') as HTMLImageElement;
+
+  const totalSiteVisitsEl = document.getElementById('total-site-visits') as HTMLElement;
+  const totalPostViewsEl = document.getElementById('total-post-views') as HTMLElement;
+  const mobileSiteVisitsEl = document.getElementById('mobile-site-visits') as HTMLElement;
+  const mobilePostViewsEl = document.getElementById('mobile-post-views') as HTMLElement;
+
+  // Application State
+  let allPosts: PostRecord[] = [];
+  let activeFilter: 'all' | 'draft' | 'published' | 'archived' = 'all';
+  let activePost: PostRecord | null = null; // null = creating new draft
+  let sidebarOpen = true;
+  let editorMode: 'write' | 'split' | 'visual' = 'write';
+  let slugEditedManually = false;
+  let isDirty = false;
+  let localCoverObjectUrl: string | null = null;
+  let localContentImgObjectUrl: string | null = null;
+  let feedbackTimeout: number | undefined;
+
+  // Admin Key Session Persistence
   if (adminKeyInput) {
     adminKeyInput.value = sessionStorage.getItem('admin_secret_key') || '';
     adminKeyInput.addEventListener('input', () => {
@@ -201,23 +714,774 @@ import Layout from '../../layouts/Layout.astro';
     });
   }
 
-  function getAuthHeaders(extraHeaders: Record<string, string> = {}) {
-    const headers: Record<string, string> = { ...extraHeaders };
+  function getAuthHeaders(extra: Record<string, string> = {}) {
+    const headers: Record<string, string> = { ...extra };
     const key = adminKeyInput?.value.trim();
-    if (key) {
-      headers['x-admin-key'] = key;
-    }
+    if (key) headers['x-admin-key'] = key;
     return headers;
   }
 
-  // Autogenerar slug amigable a partir del título si el usuario no lo ha editado manualmente
-  let slugEditedManually = false;
+  function escapeText(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showFeedback(message: string, isError = false) {
+    cmsFeedback.textContent = message;
+    cmsFeedback.className = `px-4 sm:px-6 py-2 text-xs font-fira font-bold uppercase tracking-[0.08em] border-t-2 border-[#000000] block ${
+      isError ? 'bg-[#000000] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#000000]'
+    }`;
+    if (feedbackTimeout) window.clearTimeout(feedbackTimeout);
+    feedbackTimeout = window.setTimeout(() => {
+      cmsFeedback.classList.add('hidden');
+    }, 4500);
+  }
+
+  function markDirty(dirty: boolean) {
+    isDirty = dirty;
+    if (activePost?.status === 'published') {
+      dirtyIndicatorEl.textContent = 'Solo lectura';
+      return;
+    }
+    dirtyIndicatorEl.textContent = dirty ? 'Cambios sin guardar' : 'Guardado';
+  }
+
+  function updateStatsAndLiveVisual() {
+    const text = contentInput.value.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    const mins = Math.max(1, Math.ceil(words / 200));
+    wordCountEl.textContent = `${words} ${words === 1 ? 'palabra' : 'palabras'}`;
+    readTimeEl.textContent = `~${mins} min lectura`;
+
+    if (editorMode !== 'write') {
+      liveVisualOutput.innerHTML =
+        renderMarkdown(contentInput.value) ||
+        '<p class="font-fira text-xs opacity-45">Empieza a escribir para ver el formato en vivo...</p>';
+    }
+  }
+
+  function setEditorMode(mode: 'write' | 'split' | 'visual') {
+    editorMode = mode;
+    modeBtns.forEach((btn) => {
+      const active = btn.getAttribute('data-editor-mode') === mode;
+      btn.classList.toggle('bg-[#000000]', active);
+      btn.classList.toggle('text-[#FFFFFF]', active);
+      btn.classList.toggle('bg-[#FFFFFF]', !active);
+      btn.classList.toggle('text-[#000000]', !active);
+    });
+
+    if (mode === 'write') {
+      canvasGrid.className = 'grid grid-cols-1 gap-6';
+      writePane.classList.remove('hidden');
+      visualPane.classList.add('hidden');
+    } else if (mode === 'split') {
+      canvasGrid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
+      writePane.classList.remove('hidden');
+      visualPane.classList.remove('hidden');
+      visualPane.className =
+        'min-h-[420px] pt-4 lg:pt-0 lg:pl-6 border-t-2 lg:border-t-0 lg:border-l-2 border-[#000000]/20';
+      updateStatsAndLiveVisual();
+    } else {
+      canvasGrid.className = 'grid grid-cols-1 gap-6';
+      writePane.classList.add('hidden');
+      visualPane.classList.remove('hidden');
+      visualPane.className = 'min-h-[420px]';
+      updateStatsAndLiveVisual();
+    }
+  }
+
+  function setSidebarState(open: boolean) {
+    sidebarOpen = open;
+    toggleSidebarBtn.setAttribute('aria-expanded', String(open));
+    toggleSidebarLabel.textContent = open ? 'Ocultar panel' : 'Mostrar panel';
+
+    if (open) {
+      sidebarEl.classList.remove(
+        'max-h-0',
+        'opacity-0',
+        'border-b-0',
+        'lg:w-0',
+        'lg:border-r-0',
+        'pointer-events-none'
+      );
+      sidebarEl.classList.add(
+        'w-full',
+        'lg:w-[340px]',
+        'xl:w-[370px]',
+        'border-b-[3px]',
+        'lg:border-b-0',
+        'lg:border-r-[3px]'
+      );
+    } else {
+      sidebarEl.classList.remove(
+        'lg:w-[340px]',
+        'xl:w-[370px]',
+        'border-b-[3px]',
+        'lg:border-r-[3px]'
+      );
+      sidebarEl.classList.add(
+        'max-h-0',
+        'lg:max-h-none',
+        'lg:w-0',
+        'opacity-0',
+        'border-b-0',
+        'lg:border-r-0',
+        'pointer-events-none'
+      );
+    }
+  }
+
+  function updateCoverPreview() {
+    const src = localCoverObjectUrl || activePost?.coverImage || '';
+    if (src) {
+      sheetCoverImg.src = src;
+      sheetCoverWrap.classList.remove('hidden');
+      coverStatusTag.textContent = localCoverObjectUrl ? '(nueva)' : '(actual)';
+    } else {
+      sheetCoverImg.src = '';
+      sheetCoverWrap.classList.add('hidden');
+      coverStatusTag.textContent = '';
+    }
+
+    const contentImgSrc = localContentImgObjectUrl || activePost?.contentImage || '';
+    contentImgStatusTag.textContent = contentImgSrc
+      ? localContentImgObjectUrl
+        ? '(nueva)'
+        : '(actual)'
+      : '';
+  }
+
+  function applyStatusLocks() {
+    const status = activePost?.status || 'new';
+    const isPublished = status === 'published';
+    const isArchived = status === 'archived';
+    const isEditable = status === 'new' || status === 'draft';
+
+    // Badge
+    const statusLabels: Record<string, string> = {
+      new: 'NUEVO BORRADOR',
+      draft: 'BORRADOR',
+      published: 'PUBLICADO · SOLO LECTURA',
+      archived: 'ARCHIVADO',
+    };
+    activeStatusBadge.textContent = statusLabels[status] || status.toUpperCase();
+    activeStatusBadge.className = `px-2.5 py-1 border-2 border-[#000000] text-[11px] font-fira font-bold uppercase tracking-[0.1em] ${
+      isPublished ? 'bg-[#000000] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#000000]'
+    }`;
+
+    // Read-only banner
+    if (isPublished && activePost) {
+      readonlyBanner.classList.remove('hidden');
+      viewLivePostLink.href = `/blog/${activePost.slug}`;
+    } else {
+      readonlyBanner.classList.add('hidden');
+    }
+
+    // Lock / unlock all editing fields & Word toolbar buttons
+    const lockInputs = !isEditable;
+    titleInput.readOnly = lockInputs;
+    summaryInput.readOnly = lockInputs;
+    contentInput.readOnly = lockInputs;
+
+    [titleInput, summaryInput, contentInput].forEach((el) => {
+      el.classList.toggle('opacity-70', lockInputs);
+      el.classList.toggle('cursor-not-allowed', lockInputs);
+    });
+
+    metaFields.forEach((field) => {
+      field.disabled = lockInputs;
+      field.classList.toggle('opacity-45', lockInputs);
+      field.classList.toggle('cursor-not-allowed', lockInputs);
+    });
+
+    formattingBtns.forEach((btn) => {
+      btn.disabled = lockInputs;
+      btn.classList.toggle('opacity-35', lockInputs);
+      btn.classList.toggle('cursor-not-allowed', lockInputs);
+      btn.classList.toggle('cursor-pointer', !lockInputs);
+    });
+
+    if (lockInputs) {
+      inlineImagePanel.classList.add('hidden');
+    }
+
+    // Action Buttons Visibility by State
+    saveDraftBtn.classList.toggle('hidden', !isEditable);
+    publishBtn.classList.toggle('hidden', !isEditable);
+    archiveBtn.classList.toggle('hidden', !isPublished);
+    restoreDraftBtn.classList.toggle('hidden', !isArchived);
+    // Delete is STRICTLY hidden for published posts and unsaved new drafts
+    deleteBtn.classList.toggle('hidden', isPublished || status === 'new');
+  }
+
+  function loadPostIntoEditor(post: PostRecord | null) {
+    if (localCoverObjectUrl) {
+      URL.revokeObjectURL(localCoverObjectUrl);
+      localCoverObjectUrl = null;
+    }
+    if (localContentImgObjectUrl) {
+      URL.revokeObjectURL(localContentImgObjectUrl);
+      localContentImgObjectUrl = null;
+    }
+
+    activePost = post;
+    coverImageInput.value = '';
+    contentImageInput.value = '';
+
+    if (!post) {
+      titleInput.value = '';
+      slugInput.value = '';
+      summaryInput.value = '';
+      technologiesInput.value = '';
+      bgColorInput.value = '#ffffff';
+      textColorInput.value = '#1f2937';
+      titleFontInput.value = 'sans-serif';
+      contentInput.value = '';
+      slugEditedManually = false;
+      markDirty(false);
+    } else {
+      titleInput.value = post.title || '';
+      slugInput.value = post.slug || '';
+      summaryInput.value = post.summary || '';
+      technologiesInput.value = Array.isArray(post.technologies)
+        ? post.technologies.join(', ')
+        : '';
+      bgColorInput.value = post.bgColor || '#ffffff';
+      textColorInput.value = post.textColor || '#1f2937';
+      titleFontInput.value = post.titleFont || 'sans-serif';
+      contentInput.value = post.content || '';
+      slugEditedManually = true;
+      markDirty(false);
+    }
+
+    updateCoverPreview();
+    applyStatusLocks();
+    updateStatsAndLiveVisual();
+    renderSidebarList();
+  }
+
+  function renderSidebarList() {
+    const filtered =
+      activeFilter === 'all'
+        ? allPosts
+        : allPosts.filter((p) => p.status === activeFilter);
+
+    sidebarTotalCountEl.textContent = String(filtered.length);
+
+    if (filtered.length === 0) {
+      postsListEl.innerHTML = `
+        <div class="p-6 border-2 border-dashed border-[#000000]/40 text-center">
+          <p class="font-fira text-xs text-[#000000]/65">No hay publicaciones en esta vista.</p>
+        </div>
+      `;
+      return;
+    }
+
+    const badgeTextMap: Record<string, string> = {
+      draft: 'BORRADOR',
+      published: 'PUBLICADO',
+      archived: 'ARCHIVADO',
+    };
+
+    postsListEl.innerHTML = filtered
+      .map((post) => {
+        const isSelected = activePost?._id === post._id;
+        const views = post.views ?? 0;
+        const dateStr = post.publishedAt
+          ? new Date(post.publishedAt).toLocaleDateString('es-ES', {
+              day: '2-digit',
+              month: 'short',
+              year: '2-digit',
+            })
+          : 'Sin fecha';
+
+        return `
+          <button
+            type="button"
+            data-post-id="${post._id}"
+            class="sidebar-post-item w-full text-left p-3 border-2 border-[#000000] transition-all cursor-pointer ${
+              isSelected
+                ? 'bg-[#000000] text-[#FFFFFF] shadow-[3px_3px_0px_#000000]'
+                : 'bg-[#FFFFFF] text-[#000000] hover:shadow-[3px_3px_0px_#000000] hover:-translate-x-[1px] hover:-translate-y-[1px]'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-1.5 py-0.5 text-[9px] font-fira font-bold uppercase tracking-[0.1em] border ${
+                isSelected
+                  ? 'border-[#FFFFFF] bg-[#FFFFFF] text-[#000000]'
+                  : post.status === 'published'
+                  ? 'border-[#000000] bg-[#000000] text-[#FFFFFF]'
+                  : 'border-[#000000] bg-[#FFFFFF] text-[#000000]'
+              }">
+                ${badgeTextMap[post.status] || post.status}
+              </span>
+              <span class="text-[10px] font-fira font-bold uppercase tracking-[0.06em] ${
+                isSelected ? 'text-[#FFFFFF]/85' : 'text-[#000000]/75'
+              }">
+                ${views} ${views === 1 ? 'VISTA' : 'VISTAS'}
+              </span>
+            </div>
+            <p class="font-fira font-bold text-xs sm:text-[13px] leading-snug line-clamp-2 mb-1">
+              ${escapeText(post.title || 'Sin título')}
+            </p>
+            <div class="flex items-center justify-between gap-2 text-[10px] font-fira ${
+              isSelected ? 'text-[#FFFFFF]/70' : 'text-[#000000]/55'
+            }">
+              <span class="truncate">/${escapeText(post.slug || '')}</span>
+              <span class="shrink-0">${dateStr}</span>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  async function loadMetrics() {
+    try {
+      const response = await fetch(`${API_BASE}/api/metrics`);
+      if (response.ok) {
+        const data = await response.json();
+        const visits = String(data.totalVisits ?? 0);
+        const views = String(data.totalPostViews ?? 0);
+        if (totalSiteVisitsEl) totalSiteVisitsEl.textContent = visits;
+        if (totalPostViewsEl) totalPostViewsEl.textContent = views;
+        if (mobileSiteVisitsEl) mobileSiteVisitsEl.textContent = visits;
+        if (mobilePostViewsEl) mobilePostViewsEl.textContent = views;
+      }
+    } catch {
+      // Silencioso si el backend no responde
+    }
+  }
+
+  async function fetchAllPosts(selectPostId?: string | null) {
+    loadMetrics();
+    try {
+      const response = await fetch(API_URL);
+      if (!response.ok) throw new Error('Error al obtener las publicaciones');
+      const data = await response.json();
+      allPosts = Array.isArray(data) ? data : [];
+
+      if (selectPostId) {
+        const target = allPosts.find((p) => p._id === selectPostId) || null;
+        loadPostIntoEditor(target);
+      } else if (activePost) {
+        const refreshed = allPosts.find((p) => p._id === activePost?._id) || null;
+        loadPostIntoEditor(refreshed);
+      } else {
+        renderSidebarList();
+      }
+    } catch {
+      postsListEl.innerHTML = `
+        <div class="p-4 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-xs font-fira text-center">
+          No se pudo conectar con <code>${API_BASE}</code>. Verifica que el backend esté activo.
+        </div>
+      `;
+    }
+  }
+
+  // Word-style Formatting Insertion Helpers
+  function applyFormatting(type: string) {
+    if (contentInput.readOnly) return;
+
+    if (type === 'image') {
+      inlineImagePanel.classList.toggle('hidden');
+      if (!inlineImagePanel.classList.contains('hidden')) {
+        inlineImgUrlInput.focus();
+      }
+      return;
+    }
+
+    const start = contentInput.selectionStart;
+    const end = contentInput.selectionEnd;
+    const full = contentInput.value;
+    const selected = full.slice(start, end);
+
+    let replacement = '';
+    let cursorOffsetStart = 0;
+    let cursorOffsetEnd = 0;
+
+    switch (type) {
+      case 'bold': {
+        const inner = selected || 'texto en negrita';
+        replacement = `**${inner}**`;
+        cursorOffsetStart = 2;
+        cursorOffsetEnd = 2 + inner.length;
+        break;
+      }
+      case 'italic': {
+        const inner = selected || 'texto en cursiva';
+        replacement = `*${inner}*`;
+        cursorOffsetStart = 1;
+        cursorOffsetEnd = 1 + inner.length;
+        break;
+      }
+      case 'h2': {
+        const inner = selected || 'Título de sección';
+        const prefix = start > 0 && full[start - 1] !== '\n' ? '\n\n## ' : '## ';
+        replacement = `${prefix}${inner}\n`;
+        cursorOffsetStart = prefix.length;
+        cursorOffsetEnd = prefix.length + inner.length;
+        break;
+      }
+      case 'h3': {
+        const inner = selected || 'Subtítulo';
+        const prefix = start > 0 && full[start - 1] !== '\n' ? '\n\n### ' : '### ';
+        replacement = `${prefix}${inner}\n`;
+        cursorOffsetStart = prefix.length;
+        cursorOffsetEnd = prefix.length + inner.length;
+        break;
+      }
+      case 'list': {
+        const lines = (selected || 'Elemento 1\nElemento 2').split('\n');
+        const formatted = lines.map((l) => (l.trim().startsWith('- ') ? l : `- ${l}`)).join('\n');
+        const prefix = start > 0 && full[start - 1] !== '\n' ? '\n' : '';
+        replacement = `${prefix}${formatted}\n`;
+        cursorOffsetStart = prefix.length;
+        cursorOffsetEnd = prefix.length + formatted.length;
+        break;
+      }
+      case 'quote': {
+        const lines = (selected || 'Escribe una cita destacada aquí.').split('\n');
+        const formatted = lines.map((l) => `> ${l}`).join('\n');
+        const prefix = start > 0 && full[start - 1] !== '\n' ? '\n\n' : '';
+        replacement = `${prefix}${formatted}\n`;
+        cursorOffsetStart = prefix.length;
+        cursorOffsetEnd = prefix.length + formatted.length;
+        break;
+      }
+      case 'code': {
+        const inner = selected || '// Tu código aquí';
+        const prefix = start > 0 && full[start - 1] !== '\n' ? '\n\n' : '';
+        replacement = `${prefix}\`\`\`js\n${inner}\n\`\`\`\n`;
+        cursorOffsetStart = prefix.length + 6;
+        cursorOffsetEnd = prefix.length + 6 + inner.length;
+        break;
+      }
+      case 'link': {
+        const url = window.prompt('URL del enlace (https://...):', 'https://');
+        if (!url) return;
+        const label = selected || 'Texto del enlace';
+        replacement = `[${label}](${url.trim()})`;
+        cursorOffsetStart = 1;
+        cursorOffsetEnd = 1 + label.length;
+        break;
+      }
+      default:
+        return;
+    }
+
+    contentInput.setRangeText(replacement, start, end, 'end');
+    contentInput.focus();
+    contentInput.setSelectionRange(start + cursorOffsetStart, start + cursorOffsetEnd);
+    markDirty(true);
+    updateStatsAndLiveVisual();
+  }
+
+  function insertInlineImageMarkdown(url: string, alt: string) {
+    const start = contentInput.selectionStart;
+    const end = contentInput.selectionEnd;
+    const prefix = start > 0 && contentInput.value[start - 1] !== '\n' ? '\n\n' : '';
+    const snippet = `${prefix}![${alt || 'Imagen'}](${url})\n\n`;
+    contentInput.setRangeText(snippet, start, end, 'end');
+    contentInput.focus();
+    inlineImgUrlInput.value = '';
+    inlineImgAltInput.value = '';
+    inlineImgFileInput.value = '';
+    inlineImagePanel.classList.add('hidden');
+    markDirty(true);
+    updateStatsAndLiveVisual();
+  }
+
+  // Save Draft (Create POST or Update PUT)
+  async function saveDraft(targetStatus?: 'draft' | 'published'): Promise<PostRecord | null> {
+    const title = titleInput.value.trim();
+    const slug = slugInput.value.trim();
+    const summary = summaryInput.value.trim();
+    const content = contentInput.value.trim();
+
+    if (!title || !slug || !summary || !content) {
+      showFeedback('Completa título, slug, resumen y contenido antes de guardar.', true);
+      return null;
+    }
+
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('slug', slug);
+    formData.append('summary', summary);
+    formData.append('content', content);
+    formData.append('technologies', technologiesInput.value.trim());
+    formData.append('bgColor', bgColorInput.value || '#ffffff');
+    formData.append('textColor', textColorInput.value || '#1f2937');
+    formData.append('titleFont', titleFontInput.value || 'sans-serif');
+    formData.append('status', targetStatus || activePost?.status || 'draft');
+
+    if (targetStatus === 'published') {
+      formData.append('publishedAt', new Date().toISOString());
+    }
+
+    if (coverImageInput.files && coverImageInput.files[0]) {
+      formData.append('coverImage', coverImageInput.files[0]);
+    }
+    if (contentImageInput.files && contentImageInput.files[0]) {
+      formData.append('contentImage', contentImageInput.files[0]);
+    }
+
+    const isUpdate = Boolean(activePost?._id);
+    const endpoint = isUpdate ? `${API_URL}/${activePost!._id}` : API_URL;
+    const method = isUpdate ? 'PUT' : 'POST';
+
+    saveDraftBtn.disabled = true;
+    publishBtn.disabled = true;
+
+    try {
+      const response = await fetch(endpoint, {
+        method,
+        headers: getAuthHeaders(),
+        body: formData,
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'No se pudo guardar el artículo.');
+      }
+
+      const successMsg =
+        targetStatus === 'published'
+          ? 'Artículo publicado correctamente. Ahora está en modo solo lectura.'
+          : isUpdate
+          ? 'Borrador actualizado correctamente.'
+          : 'Nuevo borrador guardado correctamente.';
+
+      showFeedback(successMsg);
+      await fetchAllPosts(result._id);
+      return result as PostRecord;
+    } catch (error: any) {
+      showFeedback(error.message || 'Error al guardar el artículo.', true);
+      return null;
+    } finally {
+      saveDraftBtn.disabled = false;
+      publishBtn.disabled = false;
+    }
+  }
+
+  // Archive Published Post (PATCH { status: 'archived' } ONLY)
+  async function archiveActivePost() {
+    if (!activePost?._id) return;
+    if (!confirm(`¿Archivar "${activePost.title}"? Dejará de ser visible en el blog público.`)) {
+      return;
+    }
+
+    archiveBtn.disabled = true;
+    try {
+      const response = await fetch(`${API_URL}/${activePost._id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ status: 'archived' }),
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'No se pudo archivar el artículo.');
+      }
+
+      showFeedback('Artículo archivado correctamente.');
+      await fetchAllPosts(result._id);
+    } catch (error: any) {
+      showFeedback(error.message || 'Error al archivar el artículo.', true);
+    } finally {
+      archiveBtn.disabled = false;
+    }
+  }
+
+  // Restore Archived Post to Draft
+  async function restoreArchivedToDraft() {
+    if (!activePost?._id || activePost.status !== 'archived') return;
+
+    restoreDraftBtn.disabled = true;
+    try {
+      const response = await fetch(`${API_URL}/${activePost._id}`, {
+        method: 'PATCH',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ status: 'draft' }),
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'No se pudo mover a borrador.');
+      }
+
+      showFeedback('Artículo movido a borrador. Ya puedes volver a editarlo.');
+      await fetchAllPosts(result._id);
+    } catch (error: any) {
+      showFeedback(error.message || 'Error al actualizar el estado.', true);
+    } finally {
+      restoreDraftBtn.disabled = false;
+    }
+  }
+
+  // Delete Draft / Archived Post
+  async function deleteActivePost() {
+    if (!activePost?._id || activePost.status === 'published') return;
+    if (!confirm(`¿Eliminar permanentemente "${activePost.title}"? Esta acción no se puede deshacer.`)) {
+      return;
+    }
+
+    deleteBtn.disabled = true;
+    try {
+      const response = await fetch(`${API_URL}/${activePost._id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || 'No se pudo eliminar el artículo.');
+      }
+
+      showFeedback('Artículo eliminado correctamente.');
+      activePost = null;
+      await fetchAllPosts(null);
+      loadPostIntoEditor(null);
+    } catch (error: any) {
+      showFeedback(error.message || 'Error al eliminar el artículo.', true);
+    } finally {
+      deleteBtn.disabled = false;
+    }
+  }
+
+  // Open Full-Fidelity Preview Modal
+  function openPreviewModal() {
+    const bg = bgColorInput.value || '#ffffff';
+    const text = textColorInput.value || '#1f2937';
+    const font = titleFontInput.value || 'sans-serif';
+
+    previewThemeCanvas.style.backgroundColor = bg;
+    previewThemeCanvas.style.color = text;
+    previewThemeCanvas.style.fontFamily = `${font}, sans-serif`;
+
+    previewSlugLabel.textContent = slugInput.value.trim() || 'borrador';
+    previewTitle.textContent = titleInput.value.trim() || 'Artículo sin título';
+    previewTitle.style.fontFamily = `${font}, sans-serif`;
+    previewTitle.style.color = text;
+
+    const dateRef = activePost?.publishedAt ? new Date(activePost.publishedAt) : new Date();
+    previewDate.textContent = `Publicado el ${dateRef.toLocaleDateString('es-ES', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    })}`;
+
+    const techs = technologiesInput.value
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean);
+    previewTechs.innerHTML = techs
+      .map(
+        (t) =>
+          `<span class="px-3 py-1 rounded-md text-xs font-semibold" style="background-color: rgba(128,128,128,0.2); color: ${text};">${escapeText(
+            t
+          )}</span>`
+      )
+      .join('');
+
+    const coverSrc = localCoverObjectUrl || activePost?.coverImage || '';
+    if (coverSrc) {
+      previewCoverImg.src = coverSrc;
+      previewCoverWrap.classList.remove('hidden');
+    } else {
+      previewCoverWrap.classList.add('hidden');
+    }
+
+    const summary = summaryInput.value.trim();
+    if (summary) {
+      previewSummary.textContent = summary;
+      previewSummary.classList.remove('hidden');
+    } else {
+      previewSummary.classList.add('hidden');
+    }
+
+    previewContent.innerHTML =
+      renderMarkdown(contentInput.value) ||
+      '<p class="opacity-60 italic">Sin contenido redactado aún.</p>';
+
+    const extraImgSrc = localContentImgObjectUrl || activePost?.contentImage || '';
+    if (extraImgSrc) {
+      previewContentImg.src = extraImgSrc;
+      previewContentImgWrap.classList.remove('hidden');
+    } else {
+      previewContentImgWrap.classList.add('hidden');
+    }
+
+    const canPublish = !activePost || activePost.status === 'draft';
+    modalPublishBtn.classList.toggle('hidden', !canPublish);
+
+    previewModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePreviewModal() {
+    previewModal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  // Event Wiring
+  toggleSidebarBtn?.addEventListener('click', () => setSidebarState(!sidebarOpen));
+
+  toggleMetaBtn?.addEventListener('click', () => {
+    const isHidden = metadataPanel.classList.toggle('hidden');
+    toggleMetaBtn.setAttribute('aria-expanded', String(!isHidden));
+    toggleMetaBtn.textContent = isHidden ? 'Metadatos ▸' : 'Metadatos ▾';
+  });
+
+  filterTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.getAttribute('data-filter') as 'all' | 'draft' | 'published' | 'archived';
+      if (!f) return;
+      activeFilter = f;
+      filterTabBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('bg-[#000000]', active);
+        b.classList.toggle('text-[#FFFFFF]', active);
+        b.classList.toggle('bg-[#FFFFFF]', !active);
+        b.classList.toggle('text-[#000000]', !active);
+      });
+      renderSidebarList();
+    });
+  });
+
+  postsListEl?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('.sidebar-post-item') as HTMLButtonElement | null;
+    if (!btn) return;
+    const id = btn.getAttribute('data-post-id');
+    if (!id) return;
+    if (isDirty && activePost?._id !== id) {
+      if (!confirm('Tienes cambios sin guardar. ¿Cambiar de artículo y descartarlos?')) {
+        return;
+      }
+    }
+    const found = allPosts.find((p) => p._id === id) || null;
+    loadPostIntoEditor(found);
+  });
+
+  newPostBtn?.addEventListener('click', () => {
+    if (isDirty && !confirm('Tienes cambios sin guardar. ¿Crear un nuevo borrador?')) {
+      return;
+    }
+    loadPostIntoEditor(null);
+    titleInput.focus();
+  });
+
+  // Auto-slug on new draft title typing
   slugInput?.addEventListener('input', () => {
     slugEditedManually = slugInput.value.trim().length > 0;
+    markDirty(true);
   });
 
   titleInput?.addEventListener('input', () => {
-    if (!slugEditedManually && slugInput) {
+    if (!slugEditedManually && !activePost) {
       slugInput.value = titleInput.value
         .toLowerCase()
         .normalize('NFD')
@@ -226,294 +1490,148 @@ import Layout from '../../layouts/Layout.astro';
         .trim()
         .replace(/\s+/g, '-');
     }
+    markDirty(true);
   });
 
-  // Función para mostrar notificación breve en la sección de listado
-  function showListFeedback(message: string, isError = false) {
-    listFeedback.textContent = message;
-    listFeedback.className = `mb-4 p-3 rounded-lg text-sm font-semibold text-center block ${
-      isError ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
-    }`;
-    setTimeout(() => {
-      listFeedback.classList.add('hidden');
-    }, 3500);
-  }
+  [summaryInput, technologiesInput, bgColorInput, textColorInput, titleFontInput].forEach((el) => {
+    el?.addEventListener('input', () => markDirty(true));
+  });
 
-  // Función para cargar los artículos según el estado de la pestaña activa
-  async function loadPosts(status: string) {
-    loadMetrics();
-    postsContainer.innerHTML = `<p class="text-gray-500 text-center py-8">Cargando artículos...</p>`;
+  contentInput?.addEventListener('input', () => {
+    markDirty(true);
+    updateStatsAndLiveVisual();
+  });
 
-    try {
-      const response = await fetch(`${API_URL}?status=${status}`);
-      if (!response.ok) {
-        throw new Error('Error al obtener los artículos');
-      }
-      const posts = await response.json();
-
-      if (!Array.isArray(posts) || posts.length === 0) {
-        const emptyLabels: Record<string, string> = {
-          draft: 'No hay borradores pendientes.',
-          published: 'Aún no hay artículos publicados.',
-          archived: 'No hay artículos archivados.'
-        };
-        postsContainer.innerHTML = `
-          <div class="text-center py-10 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-            <p class="text-gray-500 font-medium">${emptyLabels[status] || 'No hay artículos en esta sección.'}</p>
-          </div>
-        `;
-        return;
-      }
-
-      postsContainer.innerHTML = posts.map((post: any) => {
-        const dateStr = post.publishedAt
-          ? new Date(post.publishedAt).toLocaleDateString('es-ES', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric'
-            })
-          : 'Sin fecha';
-
-        const techBadges = Array.isArray(post.technologies) && post.technologies.length > 0
-          ? `<div class="flex flex-wrap gap-1.5 mt-2">
-              ${post.technologies.map((t: string) => `<span class="px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-700 rounded">${t}</span>`).join('')}
-            </div>`
-          : '';
-
-        // Botones de acción según el estado actual
-        let actionButtons = `
-          <a
-            href="/admin/preview/${post._id}"
-            class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors"
-          >
-            👁️ Ver Vista Previa
-          </a>
-        `;
-
-        if (status !== 'published') {
-          actionButtons += `
-            <button
-              type="button"
-              data-action="change-status"
-              data-id="${post._id}"
-              data-target-status="published"
-              class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-green-600 text-white hover:bg-green-700 transition-colors cursor-pointer"
-            >
-              🚀 Publicar
-            </button>
-          `;
-        }
-
-        if (status !== 'draft') {
-          actionButtons += `
-            <button
-              type="button"
-              data-action="change-status"
-              data-id="${post._id}"
-              data-target-status="draft"
-              class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 text-white hover:bg-amber-600 transition-colors cursor-pointer"
-            >
-              📝 Mover a Borrador
-            </button>
-          `;
-        }
-
-        if (status !== 'archived') {
-          actionButtons += `
-            <button
-              type="button"
-              data-action="change-status"
-              data-id="${post._id}"
-              data-target-status="archived"
-              class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-gray-600 text-white hover:bg-gray-700 transition-colors cursor-pointer"
-            >
-              📦 Archivar
-            </button>
-          `;
-        }
-
-        actionButtons += `
-          <button
-            type="button"
-            data-action="delete-post"
-            data-id="${post._id}"
-            data-title="${post.title}"
-            class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors cursor-pointer"
-          >
-            🗑️ Eliminar
-          </button>
-        `;
-
-        const viewsCount = post.views || 0;
-
-        return `
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-xl border border-gray-200 hover:border-gray-300 transition-all bg-white">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-3">
-                <h3 class="text-lg font-bold text-gray-900">${post.title}</h3>
-                <span class="text-xs text-gray-400 font-mono">/${post.slug}</span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200" title="Lecturas únicas registradas">
-                  📊 ${viewsCount} ${viewsCount === 1 ? 'vista' : 'vistas'}
-                </span>
-              </div>
-              <p class="text-sm text-gray-600 line-clamp-2">${post.summary}</p>
-              <div class="text-xs text-gray-400 pt-1">Fecha: ${dateStr}</div>
-              ${techBadges}
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              ${actionButtons}
-            </div>
-          </div>
-        `;
-      }).join('');
-    } catch (error) {
-      postsContainer.innerHTML = `
-        <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-center text-sm font-medium">
-          No se pudo conectar con el servidor backend en <code>${API_BASE}</code>. Verifica que esté encendido.
-        </div>
-      `;
-    }
-  }
-
-  // Función para actualizar el estado de un artículo (PUT /api/posts/:id)
-  async function updatePostStatus(id: string, newStatus: string) {
-    try {
-      const payload: Record<string, any> = { status: newStatus };
-      if (newStatus === 'published') {
-        payload.publishedAt = new Date().toISOString();
-      }
-
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: 'PUT',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify(payload)
-      });
-
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.error || 'No se pudo actualizar el estado del artículo');
-      }
-
-      const statusLabels: Record<string, string> = {
-        published: '¡Artículo publicado con éxito! 🎉',
-        draft: 'Artículo movido a borradores.',
-        archived: 'Artículo archivado correctamente.'
-      };
-
-      showListFeedback(statusLabels[newStatus] || 'Estado actualizado.');
-      await loadPosts(currentStatus);
-    } catch (error: any) {
-      showListFeedback(error.message || 'Error al actualizar el estado del artículo.', true);
-    }
-  }
-
-  // Función para eliminar un artículo (DELETE /api/posts/:id)
-  async function deletePost(id: string, title: string) {
-    if (!confirm(`¿Seguro que deseas eliminar permanentemente "${title}"?`)) {
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API_URL}/${id}`, {
-        method: 'DELETE',
-        headers: getAuthHeaders()
-      });
-
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.error || 'No se pudo eliminar el artículo');
-      }
-
-      showListFeedback('Artículo eliminado correctamente.');
-      await loadPosts(currentStatus);
-    } catch (error: any) {
-      showListFeedback(error.message || 'Error al eliminar el artículo.', true);
-    }
-  }
-
-  // Delegación de eventos para los botones de acción dentro de #posts-container
-  postsContainer?.addEventListener('click', async (e) => {
-    const statusBtn = (e.target as HTMLElement).closest('button[data-action="change-status"]') as HTMLButtonElement | null;
-    if (statusBtn) {
-      const id = statusBtn.getAttribute('data-id');
-      const newStatus = statusBtn.getAttribute('data-target-status');
-      if (!id || !newStatus) return;
-
-      statusBtn.disabled = true;
-      statusBtn.textContent = 'Actualizando...';
-      await updatePostStatus(id, newStatus);
-      return;
-    }
-
-    const deleteBtn = (e.target as HTMLElement).closest('button[data-action="delete-post"]') as HTMLButtonElement | null;
-    if (deleteBtn) {
-      const id = deleteBtn.getAttribute('data-id');
-      const title = deleteBtn.getAttribute('data-title') || 'este artículo';
-      if (!id) return;
-
-      deleteBtn.disabled = true;
-      await deletePost(id, title);
+  // Keyboard shortcuts inside editor
+  contentInput?.addEventListener('keydown', (e) => {
+    if (contentInput.readOnly) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      applyFormatting('bold');
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') {
+      e.preventDefault();
+      applyFormatting('italic');
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const start = contentInput.selectionStart;
+      contentInput.setRangeText('  ', start, contentInput.selectionEnd, 'end');
     }
   });
 
-  // Eventos para cambiar de pestaña
-  tabButtons.forEach((btn) => {
+  // Cover & extra content image local preview
+  coverImageInput?.addEventListener('change', () => {
+    if (localCoverObjectUrl) URL.revokeObjectURL(localCoverObjectUrl);
+    const file = coverImageInput.files?.[0];
+    localCoverObjectUrl = file ? URL.createObjectURL(file) : null;
+    updateCoverPreview();
+    markDirty(true);
+  });
+
+  contentImageInput?.addEventListener('change', () => {
+    if (localContentImgObjectUrl) URL.revokeObjectURL(localContentImgObjectUrl);
+    const file = contentImageInput.files?.[0];
+    localContentImgObjectUrl = file ? URL.createObjectURL(file) : null;
+    updateCoverPreview();
+    markDirty(true);
+  });
+
+  // Toolbar buttons
+  formattingBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const status = btn.getAttribute('data-status');
-      if (!status || status === currentStatus) return;
-
-      currentStatus = status;
-
-      // Actualizar estilos activos de las pestañas
-      tabButtons.forEach((b) => {
-        b.className = 'tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer text-gray-600 hover:text-gray-900';
-      });
-      btn.className = 'tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all cursor-pointer bg-white text-blue-600 shadow-sm';
-
-      loadPosts(currentStatus);
+      const fmt = btn.getAttribute('data-format');
+      if (fmt) applyFormatting(fmt);
     });
   });
 
-  // Envío del formulario para crear un nuevo artículo (en borrador)
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    const originalText = submitBtn.textContent;
-    submitBtn.textContent = 'Subiendo imágenes y guardando borrador...';
-    submitBtn.disabled = true;
-
-    const formData = new FormData(form);
+  // Inline Image Upload / Insert
+  inlineImgFileInput?.addEventListener('change', async () => {
+    const file = inlineImgFileInput.files?.[0];
+    if (!file) return;
+    confirmInlineImgBtn.disabled = true;
+    confirmInlineImgBtn.textContent = 'Subiendo...';
 
     try {
-      const response = await fetch(API_URL, {
+      const fd = new FormData();
+      fd.append('image', file);
+      const res = await fetch(`${API_BASE}/api/uploads/image`, {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: formData
+        body: fd,
       });
-
-      if (response.ok) {
-        statusMessage.textContent = '¡Borrador e imágenes guardados con éxito! Revísalo abajo en la pestaña de Borradores 🎉';
-        statusMessage.className = 'mt-4 p-4 rounded-lg font-semibold text-center bg-green-100 text-green-700 block';
-        form.reset();
-        slugEditedManually = false;
-
-        // Si estamos en la pestaña de borradores, recargamos la lista automáticamente
-        if (currentStatus === 'draft') {
-          await loadPosts('draft');
-        }
-      } else {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Error en el servidor');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        throw new Error(data.error || 'No se pudo subir la imagen.');
       }
-    } catch (error: any) {
-      statusMessage.textContent = `Hubo un error al guardar el artículo: ${error.message || 'Verifica el servidor'}`;
-      statusMessage.className = 'mt-4 p-4 rounded-lg font-semibold text-center bg-red-100 text-red-700 block';
+      inlineImgUrlInput.value = data.url;
+      if (!inlineImgAltInput.value.trim()) {
+        inlineImgAltInput.value = file.name.replace(/\.[^.]+$/, '');
+      }
+      showFeedback('Imagen subida a Cloudinary. Haz clic en "Insertar" para añadirla.');
+    } catch (err: any) {
+      showFeedback(err.message || 'Error al subir la imagen.', true);
     } finally {
-      submitBtn.textContent = originalText;
-      submitBtn.disabled = false;
+      confirmInlineImgBtn.disabled = false;
+      confirmInlineImgBtn.textContent = 'Insertar';
     }
   });
 
-  // Cargar los borradores al iniciar la página
-  loadPosts(currentStatus);
+  confirmInlineImgBtn?.addEventListener('click', () => {
+    const url = inlineImgUrlInput.value.trim();
+    if (!url) {
+      showFeedback('Ingresa una URL válida o sube un archivo de imagen.', true);
+      return;
+    }
+    insertInlineImageMarkdown(url, inlineImgAltInput.value.trim());
+  });
+
+  cancelInlineImgBtn?.addEventListener('click', () => {
+    inlineImagePanel.classList.add('hidden');
+  });
+
+  // View Mode Switcher
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.getAttribute('data-editor-mode') as 'write' | 'split' | 'visual';
+      if (m) setEditorMode(m);
+    });
+  });
+
+  // Main Actions
+  saveDraftBtn?.addEventListener('click', () => saveDraft('draft'));
+
+  publishBtn?.addEventListener('click', async () => {
+    if (!confirm('¿Publicar este artículo ahora? Una vez publicado quedará en modo solo lectura y solo podrá archivarse.')) {
+      return;
+    }
+    await saveDraft('published');
+  });
+
+  archiveBtn?.addEventListener('click', archiveActivePost);
+  restoreDraftBtn?.addEventListener('click', restoreArchivedToDraft);
+  deleteBtn?.addEventListener('click', deleteActivePost);
+
+  // Preview Modal
+  previewBtn?.addEventListener('click', openPreviewModal);
+  closePreviewBtn?.addEventListener('click', closePreviewModal);
+  previewModal?.addEventListener('click', (e) => {
+    if (e.target === previewModal) closePreviewModal();
+  });
+  modalPublishBtn?.addEventListener('click', async () => {
+    if (!confirm('¿Publicar este artículo ahora? Una vez publicado quedará en modo solo lectura.')) {
+      return;
+    }
+    const saved = await saveDraft('published');
+    if (saved) closePreviewModal();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !previewModal.classList.contains('hidden')) {
+      closePreviewModal();
+    }
+  });
+
+  // Initial Load
+  applyStatusLocks();
+  updateStatsAndLiveVisual();
+  fetchAllPosts();
 </script>

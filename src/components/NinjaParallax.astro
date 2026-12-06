@@ -1,0 +1,145 @@
+---
+import temploSvg from '../assets/templo.svg';
+import ninjaIzqSvg from '../assets/ninja-izq.svg';
+import ninjaDerSvg from '../assets/ninja-der.svg';
+---
+
+<div
+  data-parallax-scene
+  class="relative z-20 w-full bg-[linear-gradient(to_bottom,#000000_55%,#FFC62F_55%)] overflow-x-clip overflow-y-visible select-none"
+  aria-hidden="true"
+>
+  <!-- Stage with controlled desktop height: outer wrapper allows vertical overflow for jumping ninjas -->
+  <div class="relative w-full h-[260px] sm:h-[360px] md:h-[440px] lg:h-[460px] overflow-x-clip overflow-y-visible">
+    <!-- Temple Layer: clipped ONLY at the bottom via overflow-hidden + object-cover object-top (xMidYMin slice) -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <!-- Subtle Woodblock Rising Sun (slowest depth layer) -->
+      <div
+        data-parallax-sun
+        class="absolute top-[12%] left-1/2 -translate-x-1/2 w-[38%] max-w-[280px] aspect-square rounded-full bg-[#FD0005] opacity-15 pointer-events-none will-change-transform"
+      ></div>
+
+      <!-- Full-width Temple SVG anchored at TOP so the roof spire never crops; only the lower yellow base trims -->
+      <img
+        data-parallax-temple
+        src={temploSvg.src}
+        alt=""
+        width="390"
+        height="255"
+        loading="lazy"
+        decoding="async"
+        class="relative z-10 block w-full h-full object-cover object-top pointer-events-none will-change-transform origin-top"
+      />
+    </div>
+
+    <!-- Left Ninja: outside overflow-hidden so upward leap into the black sky never clips -->
+    <img
+      data-parallax-ninja-left
+      src={ninjaIzqSvg.src}
+      alt=""
+      width="167"
+      height="128"
+      loading="lazy"
+      decoding="async"
+      class="absolute z-30 top-[2%] sm:top-[4%] md:top-[6%] left-[6%] sm:left-[10%] md:left-[12%] min-w-[92px] w-[26%] sm:w-[20%] md:w-[16%] lg:w-[14%] max-w-[210px] h-auto object-contain pointer-events-none will-change-transform origin-center"
+    />
+
+    <!-- Right Ninja: outside overflow-hidden, leaping in opposite direction above right rooftop -->
+    <img
+      data-parallax-ninja-right
+      src={ninjaDerSvg.src}
+      alt=""
+      width="135"
+      height="113"
+      loading="lazy"
+      decoding="async"
+      class="absolute z-30 top-[4%] sm:top-[6%] md:top-[8%] right-[6%] sm:right-[10%] md:right-[12%] min-w-[82px] w-[23%] sm:w-[18%] md:w-[15%] lg:w-[14%] max-w-[200px] h-auto object-contain pointer-events-none will-change-transform origin-center"
+    />
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const initNinjaParallax = () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const scene = document.querySelector('[data-parallax-scene]');
+    if (!scene) return;
+
+    const sun = scene.querySelector('[data-parallax-sun]');
+    const temple = scene.querySelector('[data-parallax-temple]');
+    const ninjaLeft = scene.querySelector('[data-parallax-ninja-left]');
+    const ninjaRight = scene.querySelector('[data-parallax-ninja-right]');
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: scene,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.75,
+        },
+      });
+
+      // Slowest background layer: subtle sun drift
+      if (sun) {
+        tl.fromTo(
+          sun,
+          { y: -6, scale: 0.9 },
+          { y: 26, scale: 1.08, ease: 'none' },
+          0
+        );
+      }
+
+      // Temple lags gently downward (0 -> +22px) so its roof spire is NEVER clipped at top
+      // and any excess trims cleanly off the yellow base at bottom
+      if (temple) {
+        tl.fromTo(
+          temple,
+          { y: 0, scale: 1.0 },
+          { y: 22, scale: 1.03, ease: 'none' },
+          0
+        );
+      }
+
+      // Left ninja leaps dynamically upward & across over the roofline without top clipping
+      if (ninjaLeft) {
+        tl.fromTo(
+          ninjaLeft,
+          { xPercent: -22, yPercent: 12, rotation: -12, scale: 0.88 },
+          { xPercent: 24, yPercent: -26, rotation: 10, scale: 1.08, ease: 'none' },
+          0
+        );
+      }
+
+      // Right ninja vaults in opposite direction above the right rooftop without top clipping
+      if (ninjaRight) {
+        tl.fromTo(
+          ninjaRight,
+          { xPercent: 22, yPercent: -22, rotation: 12, scale: 1.08 },
+          { xPercent: -24, yPercent: 12, rotation: -10, scale: 0.88, ease: 'none' },
+          0
+        );
+      }
+    }, scene);
+
+    window.addEventListener(
+      'pagehide',
+      () => {
+        ctx.revert();
+      },
+      { once: true }
+    );
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNinjaParallax, { once: true });
+  } else {
+    initNinjaParallax();
+  }
+</script>

@@ -16,62 +16,119 @@ try {
 }
 ---
 
-<Layout>
-  <main class="max-w-5xl mx-auto px-6 py-12 font-sans">
-    <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Mi Blog</h1>
-    <p class="text-xl text-gray-600 mb-10">Aquí comparto mis aprendizajes, tutoriales y experiencias sobre desarrollo web.</p>
-    
+<Layout
+  title="Blog — Pedro.dev"
+  description="Artículos, aprendizajes, tutoriales y experiencias sobre desarrollo web de Pedro Pablo Pedrero."
+  bodyClass="bg-[#FFFFFF] text-[#000000] font-fira antialiased selection:bg-[#000000] selection:text-[#FFFFFF]"
+>
+  <main class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-20">
+    <!-- Encabezado Editorial Monocromo -->
+    <header class="pb-8 sm:pb-10 mb-10 sm:mb-14 border-b-[3px] border-[#000000]">
+      <div class="flex items-center justify-between gap-4 text-[11px] sm:text-xs font-fira font-bold uppercase tracking-[0.18em] mb-3">
+        <span>BITÁCORA / ARCHIVO</span>
+        {Array.isArray(posts) && (
+          <span class="px-2.5 py-0.5 bg-[#000000] text-[#FFFFFF] text-[10px] sm:text-xs">
+            {posts.length} {posts.length === 1 ? 'ARTÍCULO' : 'ARTÍCULOS'}
+          </span>
+        )}
+      </div>
+
+      <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl tracking-[0.06em] leading-none text-[#000000] mb-4">
+        MI BLOG
+      </h1>
+
+      <p class="font-fira text-sm sm:text-base text-[#000000]/80 max-w-2xl leading-relaxed">
+        Aquí comparto mis aprendizajes, tutoriales y experiencias sobre desarrollo web.
+      </p>
+    </header>
+
     {Array.isArray(posts) ? (
       posts.length > 0 ? (
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
           {posts.map((post) => (
-            <article class="flex flex-col p-8 bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+            <article class="flex flex-col p-6 sm:p-7 bg-[#FFFFFF] text-[#000000] border-[3px] border-[#000000] shadow-[6px_6px_0px_#000000] transition-all duration-200 hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[8px_8px_0px_#000000] group">
               {post.coverImage && (
-                <a href={`/blog/${post.slug}`} class="block mb-5 overflow-hidden rounded-xl">
+                <a
+                  href={`/blog/${post.slug}`}
+                  class="block mb-5 overflow-hidden border-[3px] border-[#000000] bg-[#000000]"
+                >
                   <img
                     src={post.coverImage}
                     alt={post.title}
-                    class="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                    class="w-full h-52 sm:h-56 object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </a>
               )}
-              <time class="text-sm font-semibold text-blue-500 mb-2">
-                {new Date(post.publishedAt).toLocaleDateString('es-ES', {
-                  day: '2-digit',
-                  month: 'long',
-                  year: 'numeric'
-                })}
-              </time>
-              <h2 class="text-2xl font-bold mb-3 text-gray-900">
-                <a href={`/blog/${post.slug}`} class="group-hover:text-blue-600 transition-colors">
+
+              <div class="flex items-center justify-between gap-3 text-[11px] font-fira font-bold uppercase tracking-[0.12em] mb-3">
+                <time class="text-[#000000]/75">
+                  {new Date(post.publishedAt).toLocaleDateString('es-ES', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                  })}
+                </time>
+                <span class="px-2 py-0.5 border-2 border-[#000000] bg-[#FFFFFF] text-[#000000] text-[10px]">
+                  {post.views ?? 0} VISTAS
+                </span>
+              </div>
+
+              <h2 class="font-display text-3xl sm:text-4xl tracking-[0.04em] leading-[1.05] text-[#000000] mb-3">
+                <a
+                  href={`/blog/${post.slug}`}
+                  class="group-hover:underline decoration-[3px] underline-offset-4"
+                >
                   {post.title}
                 </a>
               </h2>
-              <p class="text-gray-600 flex-grow mb-6">{post.summary}</p>
+
+              <p class="font-fira text-xs sm:text-sm leading-relaxed text-[#000000]/80 flex-grow mb-6">
+                {post.summary}
+              </p>
 
               {Array.isArray(post.technologies) && post.technologies.length > 0 && (
                 <div class="flex flex-wrap gap-2 mb-6">
                   {post.technologies.map((tech: string) => (
-                    <span class="px-2.5 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-md">
+                    <span class="px-2.5 py-1 text-[11px] font-fira font-bold uppercase tracking-[0.08em] bg-[#FFFFFF] text-[#000000] border-2 border-[#000000]">
                       {tech}
                     </span>
                   ))}
                 </div>
               )}
 
-              <a href={`/blog/${post.slug}`} class="mt-auto text-blue-600 font-semibold hover:text-blue-800">
-                Leer artículo &rarr;
-              </a>
+              <div class="pt-4 mt-auto border-t-[3px] border-[#000000] flex items-center justify-between">
+                <a
+                  href={`/blog/${post.slug}`}
+                  class="inline-flex items-center gap-2 font-fira text-xs sm:text-sm font-bold uppercase tracking-[0.12em] text-[#000000] hover:bg-[#000000] hover:text-[#FFFFFF] px-2.5 py-1 -ml-2.5 transition-colors"
+                >
+                  <span>Leer artículo</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <span class="font-fira text-sm font-bold" aria-hidden="true">↗</span>
+              </div>
             </article>
           ))}
         </div>
       ) : (
-        <div class="p-12 bg-gray-50 rounded-2xl border border-dashed border-gray-200 text-center">
-          <p class="text-gray-500 text-lg font-medium">Aún no hay artículos publicados en el blog.</p>
+        <div class="p-10 sm:p-14 bg-[#FFFFFF] text-[#000000] border-[3px] border-[#000000] shadow-[6px_6px_0px_#000000] text-center">
+          <p class="font-display text-3xl sm:text-4xl tracking-[0.06em] mb-2">
+            SIN PUBLICACIONES AÚN
+          </p>
+          <p class="font-fira text-sm text-[#000000]/75">
+            Aún no hay artículos publicados en el blog.
+          </p>
         </div>
       )
     ) : (
-      <p class="text-red-600 font-medium">Error de conexión con el servidor. No se pudieron cargar los artículos.</p>
+      <div class="p-8 sm:p-10 bg-[#FFFFFF] text-[#000000] border-[3px] border-[#000000] shadow-[6px_6px_0px_#000000]">
+        <p class="font-display text-2xl sm:text-3xl tracking-[0.06em] mb-2">
+          ERROR DE CONEXIÓN
+        </p>
+        <p class="font-fira text-xs sm:text-sm text-[#000000]/80">
+          No se pudieron cargar los artículos desde el servidor backend.
+        </p>
+      </div>
     )}
   </main>
 </Layout>

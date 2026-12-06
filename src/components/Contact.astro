@@ -1,0 +1,174 @@
+---
+const currentYear = new Date().getFullYear();
+---
+
+<section id="contacto" class="bg-[#000000] text-[#FFC62F] pt-14 pb-10 sm:pt-20 sm:pb-12 lg:pt-28 lg:pb-16">
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <!-- Left Column: Header & Pitch -->
+      <div class="lg:col-span-5">
+        <div class="text-[11px] sm:text-xs font-fira font-semibold uppercase tracking-[0.18em] text-[#FFC62F]/80 mb-2">
+          05 / HABLEMOS
+        </div>
+
+        <h2 class="font-display text-6xl sm:text-7xl lg:text-8xl tracking-[0.06em] leading-[0.95] text-[#FD0005] mb-5">
+          CONTACTO
+        </h2>
+
+        <p class="font-fira text-xs sm:text-sm lg:text-base leading-relaxed text-[#FFC62F]/90 max-w-md mb-8">
+          ¿Tienes una idea entre manos? Hagamos algo que deje huella.
+        </p>
+
+        <div class="hidden lg:block p-5 border-[3px] border-[#FFC62F] shadow-[6px_6px_0px_#FD0005] bg-[#000000] max-w-sm">
+          <div class="flex items-center gap-2 text-xs font-fira font-bold uppercase tracking-[0.14em] text-[#FFC62F] mb-2">
+            <span class="w-2.5 h-2.5 bg-[#FD0005]"></span>
+            <span>RESPUESTA DIRECTA</span>
+          </div>
+          <p class="font-fira text-xs leading-relaxed text-[#FFC62F]/75">
+            Disponible para proyectos freelance, desarrollo Full Stack con Astro / React / Node.js y colaboraciones técnicas.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Column: Minimalist Neo-Brutalist Form -->
+      <div class="lg:col-span-7">
+        <form id="contact-form" class="space-y-5 sm:space-y-6" novalidate>
+          <div>
+            <label
+              for="contact-name"
+              class="block text-[11px] sm:text-xs font-fira font-semibold uppercase tracking-[0.16em] text-[#FFC62F] mb-2"
+            >
+              01 / NOMBRE
+            </label>
+            <input
+              id="contact-name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              placeholder="¿Cómo te llamas?"
+              class="w-full px-4 py-3.5 bg-[#000000] text-[#FFFFFF] placeholder:text-[#FFC62F]/45 font-fira text-sm border-[3px] border-[#FFC62F] focus:outline-none focus:border-[#FD0005] focus:shadow-[4px_4px_0px_#FFC62F] transition-all"
+            />
+          </div>
+
+          <div>
+            <label
+              for="contact-email"
+              class="block text-[11px] sm:text-xs font-fira font-semibold uppercase tracking-[0.16em] text-[#FFC62F] mb-2"
+            >
+              02 / EMAIL
+            </label>
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="tu@email.com"
+              class="w-full px-4 py-3.5 bg-[#000000] text-[#FFFFFF] placeholder:text-[#FFC62F]/45 font-fira text-sm border-[3px] border-[#FFC62F] focus:outline-none focus:border-[#FD0005] focus:shadow-[4px_4px_0px_#FFC62F] transition-all"
+            />
+          </div>
+
+          <div>
+            <label
+              for="contact-message"
+              class="block text-[11px] sm:text-xs font-fira font-semibold uppercase tracking-[0.16em] text-[#FFC62F] mb-2"
+            >
+              03 / MENSAJE
+            </label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              required
+              placeholder="Cuéntame tu idea..."
+              class="w-full px-4 py-3.5 bg-[#000000] text-[#FFFFFF] placeholder:text-[#FFC62F]/45 font-fira text-sm border-[3px] border-[#FFC62F] focus:outline-none focus:border-[#FD0005] focus:shadow-[4px_4px_0px_#FFC62F] transition-all resize-y"
+            ></textarea>
+          </div>
+
+          <div class="pt-1">
+            <button
+              type="submit"
+              class="w-full flex items-center justify-between px-6 py-4 bg-[#FD0005] text-[#000000] font-fira font-bold text-sm sm:text-base uppercase tracking-[0.14em] border-[3px] border-[#000000] shadow-[6px_6px_0px_#FFC62F] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0px_#FFC62F] active:translate-x-[5px] active:translate-y-[5px] active:shadow-none transition-all cursor-pointer"
+            >
+              <span>ENVIAR MENSAJE</span>
+              <span class="text-lg leading-none" aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+          <!-- Feedback Message -->
+          <div
+            id="contact-feedback"
+            role="status"
+            aria-live="polite"
+            class="hidden p-4 border-[3px] font-fira text-xs sm:text-sm"
+          ></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-14 sm:mt-20 lg:mt-24 pt-6 border-t-[3px] border-[#FFC62F]">
+      <div class="flex flex-wrap items-center justify-between gap-4 text-xs font-fira font-bold uppercase tracking-[0.14em] mb-6">
+        <div class="flex items-center gap-6">
+          <a
+            href="https://github.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[#FD0005] transition-colors"
+          >
+            GITHUB ↗
+          </a>
+          <a href="/blog" class="hover:text-[#FD0005] transition-colors">
+            BLOG ↗
+          </a>
+        </div>
+
+        <a
+          href="https://linkedin.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-[#FD0005] transition-colors"
+        >
+          LINKEDIN ↗
+        </a>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] font-fira uppercase tracking-[0.12em]">
+        <p class="font-bold text-[#FFC62F]">PEDRO PABLO PEDRERO</p>
+        <p class="text-[#FFC62F]/65">
+          © {currentYear} — HECHO CON ASTRO Y CÓDIGO LIMPIO
+        </p>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const feedback = document.getElementById('contact-feedback');
+
+  if (form && feedback) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const message = String(data.get('message') || '').trim();
+
+      if (!name || !email || !message || !email.includes('@')) {
+        feedback.className =
+          'p-4 border-[3px] border-[#FD0005] bg-[#000000] text-[#FD0005] font-fira text-xs sm:text-sm';
+        feedback.textContent =
+          'Por favor completa tu nombre, un email válido y tu mensaje antes de enviar.';
+        return;
+      }
+
+      feedback.className =
+        'p-4 border-[3px] border-[#FFC62F] bg-[#FFC62F] text-[#000000] font-fira font-bold text-xs sm:text-sm shadow-[4px_4px_0px_#FD0005]';
+      feedback.textContent = `¡Gracias, ${name}! Tu mensaje está listo. Te responderé muy pronto a ${email}.`;
+      form.reset();
+    });
+  }
+</script>

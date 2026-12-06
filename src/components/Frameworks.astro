@@ -1,0 +1,64 @@
+---
+const frameworks = ['React', 'Astro', 'Node.js', 'MongoDB'];
+// Repeat enough times per half-track so wide desktop screens never show an empty gap
+const marqueeHalf = [...frameworks, ...frameworks, ...frameworks, ...frameworks];
+---
+
+<section
+  id="frameworks"
+  class="bg-[#FFC62F] text-[#000000] pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24 border-b-[3px] border-[#000000] overflow-hidden"
+>
+  <div class="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 mb-7 sm:mb-10">
+    <div class="flex items-center justify-between text-[11px] sm:text-xs font-fira font-semibold uppercase tracking-[0.18em] text-[#000000]/80 mb-2">
+      <span>02 / LA ESTRUCTURA</span>
+      <span>STACK</span>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+      <h2 class="font-display text-5xl sm:text-6xl lg:text-7xl tracking-[0.06em] leading-none text-[#000000]">
+        FRAMEWORKS
+      </h2>
+      <p class="hidden sm:block text-xs lg:text-sm font-fira text-[#000000]/80 max-w-xs text-right">
+        Arquitectura moderna, renderizado rápido y bases de datos listas para escalar.
+      </p>
+    </div>
+  </div>
+
+  <!-- Infinite Marquee Ribbon -->
+  <div
+    class="marquee-viewport py-4 sm:py-5 border-y-[3px] border-[#000000] bg-[#FFC62F]"
+    aria-label="Frameworks y tecnologías principales: React, Astro, Node.js, MongoDB"
+  >
+    <div class="marquee-track">
+      <!-- Track A -->
+      <div class="flex items-center shrink-0 gap-3 sm:gap-5 pr-3 sm:pr-5">
+        {marqueeHalf.map((fw) => (
+          <>
+            <span class="inline-flex items-center gap-2.5 px-5 sm:px-7 py-2 sm:py-3 rounded-full bg-[#000000] text-[#FFC62F] border-[3px] border-[#000000] shadow-[4px_4px_0px_#FD0005] font-fira font-bold text-xs sm:text-sm lg:text-base tracking-[0.08em] whitespace-nowrap transition-transform duration-150 hover:-translate-y-0.5">
+              <span class="w-2 h-2 rounded-full bg-[#FD0005]" aria-hidden="true"></span>
+              <span>{fw}</span>
+            </span>
+            <span class="font-display text-xl sm:text-2xl text-[#000000]/45 select-none" aria-hidden="true">
+              //
+            </span>
+          </>
+        ))}
+      </div>
+
+      <!-- Track B (exact clone for seamless infinite loop) -->
+      <div class="flex items-center shrink-0 gap-3 sm:gap-5 pr-3 sm:pr-5" aria-hidden="true">
+        {marqueeHalf.map((fw) => (
+          <>
+            <span class="inline-flex items-center gap-2.5 px-5 sm:px-7 py-2 sm:py-3 rounded-full bg-[#000000] text-[#FFC62F] border-[3px] border-[#000000] shadow-[4px_4px_0px_#FD0005] font-fira font-bold text-xs sm:text-sm lg:text-base tracking-[0.08em] whitespace-nowrap">
+              <span class="w-2 h-2 rounded-full bg-[#FD0005]"></span>
+              <span>{fw}</span>
+            </span>
+            <span class="font-display text-xl sm:text-2xl text-[#000000]/45 select-none">
+              //
+            </span>
+          </>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
