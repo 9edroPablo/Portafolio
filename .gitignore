@@ -35,3 +35,4 @@ backend/.env.*
 
 # Archivos temporales de contexto de IA (opcional, si no quieres subir el historial del chat a GitHub)
 contexto-gemini.md
+.vercel
